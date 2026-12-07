@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>點火線圈互動教學動畫</title>
+<style>
+:root{--bg:#fff;--card:#f4f5f7;--fg:#1d2330;--muted:#6b7385;--wire:#7d8597;--pri:#e03131;--sec:#e8890c;--fld:#1c7ed6;--col:#f08c00;--n:#e03131;--s:#1c7ed6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e222d;--fg:#e8eaf0;--muted:#9aa2b5;--wire:#6b7385;--pri:#ff6b6b;--sec:#ffa94d;--fld:#4dabf7;--col:#ffc078;--n:#ff6b6b;--s:#4dabf7}}
+:root[data-theme="dark"]{--bg:#14171f;--card:#1e222d;--fg:#e8eaf0;--muted:#9aa2b5;--wire:#6b7385;--pri:#ff6b6b;--sec:#ffa94d;--fld:#4dabf7;--col:#ffc078;--n:#ff6b6b;--s:#4dabf7}
+html{color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;max-width:1000px;margin:auto;padding:12px}
+h1{font-size:20px;margin:6px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+button{background:var(--card);color:var(--fg);border:1px solid var(--wire);border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer}
+button:hover{border-color:var(--fld)}
+label{font-size:13px;color:var(--muted)}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.ro div{background:var(--card);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--muted)}
+.ro b{display:block;font-size:20px;color:var(--fg)}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--fg);font-size:13px}
+.m{fill:var(--muted)!important;font-size:11px}
+#info{background:var(--card);border-radius:10px;padding:10px 14px;font-size:14px;line-height:1.7;min-height:96px}
+#info h3{margin:0 0 4px;font-size:15px}
+</style></head><body>
+<p style="margin:0 auto;max-width:1100px;padding:10px 16px 0;font-size:14px"><a href="../../" style="color:inherit;opacity:.75;text-decoration:none">← 汽車教學動畫總站</a></p>
+
+<h1>⚡ 點火線圈：磁場與電流互動動畫</h1>
+<div class="ctl">
+<button id="play">⏸ 暫停</button>
+<button id="s1">① 接點閉合（蓄磁）</button>
+<button id="s2">② 接點打開（跳火）</button>
+<label>速度 <input type="range" id="spd" min="3" max="16" value="9" style="direction:rtl"></label>
+<label>進度 <input type="range" id="ph" min="0" max="1000" value="0"></label>
+</div>
+<div class="ro">
+<div>白金接點<b id="rS">閉合</b></div>
+<div>初級電流 I₁<b id="rI">0 A</b></div>
+<div>磁場強度<b id="rB">0 %</b></div>
+<div>初級自感電壓<b id="rV1">0 V</b></div>
+<div>次級感應電壓<b id="rV2">0 kV</b></div>
+</div>
+<svg viewBox="0 0 900 500" id="svg">
+<rect x="340" y="130" width="240" height="240" rx="12" fill="var(--card)" stroke="var(--wire)" stroke-width="2"/>
+<text x="572" y="150" text-anchor="end" class="m">點火線圈</text>
+<g id="fld"></g>
+<rect x="447" y="175" width="26" height="160" fill="var(--wire)" opacity=".35"/>
+<rect id="cN" x="447" y="175" width="26" height="80" fill="var(--n)" opacity="0"/>
+<rect id="cS" x="447" y="255" width="26" height="80" fill="var(--s)" opacity="0"/>
+<text id="tN" x="460" y="200" text-anchor="middle" font-weight="700" style="fill:#fff">N</text>
+<text id="tS" x="460" y="326" text-anchor="middle" font-weight="700" style="fill:#fff">S</text>
+<path id="wp" fill="none" stroke="var(--wire)" stroke-width="3"/>
+<path id="ws" fill="none" stroke="var(--wire)" stroke-width="1.4"/>
+<text x="410" y="354" text-anchor="middle" class="m">初級(粗線)</text>
+<text x="510" y="354" text-anchor="middle" class="m">次級(細線)</text>
+<g fill="none" stroke="var(--wire)" stroke-width="2.5" stroke-linejoin="round">
+<path d="M55,400 L55,70 L385,70 L385,175 L410,175 L410,375 L310,375"/>
+<path d="M272,375 L220,375 L220,475 L115,475 L115,440"/>
+<path d="M115,475 L845,475" stroke-width="1.5" stroke-dasharray="3 3"/>
+<path d="M340,375 L340,410 M340,418 L340,475"/>
+<path d="M510,110 L510,175 M510,335 L510,475 M845,475 L845,290 L834,290 M845,318 L820,318 M820,304 L820,205 L780,205 L780,260 L725,260 M680,260 L600,260 L600,110 L510,110"/>
+</g>
+<g fill="none" stroke-linecap="round" stroke-width="5" stroke-dasharray="9 12">
+<path id="fP" stroke="var(--pri)" d="M55,400 L55,70 L385,70 L385,175 L410,175 L410,375 L310,375 L272,375 L220,375 L220,475 L115,475 L115,440"/>
+<path id="fC" stroke="var(--fld)" d="M340,375 L340,410 M340,418 L340,475"/>
+<path id="fA" stroke="var(--sec)" d="M510,175 L510,475 L845,475 L845,318 L820,318"/>
+<path id="fB" stroke="var(--sec)" d="M820,304 L820,205 L780,205 L780,260 L725,260 L680,260 L600,260 L600,110 L510,110 L510,175"/>
+</g>
+<g id="arr"></g>
+<rect x="40" y="400" width="90" height="40" rx="6" fill="var(--card)" stroke="var(--wire)" stroke-width="2"/>
+<text x="85" y="425" text-anchor="middle">電瓶 12V</text>
+<text x="44" y="394" text-anchor="end" style="fill:var(--pri)" font-weight="700">＋</text>
+<text x="124" y="458" font-weight="700">－</text>
+<rect x="90" y="54" width="80" height="32" rx="6" fill="var(--card)" stroke="var(--wire)" stroke-width="2"/>
+<text x="130" y="75" text-anchor="middle" style="font-size:12px">點火開關 ON</text>
+<rect x="230" y="54" width="80" height="32" rx="4" fill="var(--card)" stroke="var(--wire)" stroke-width="2"/>
+<polyline points="230,70 240,70 245,58 255,82 265,58 275,82 285,58 295,70 310,70" fill="none" stroke="var(--fg)" stroke-width="1.8"/>
+<text x="270" y="46" text-anchor="middle" class="m">電阻器</text>
+<circle cx="385" cy="130" r="9" fill="var(--bg)" stroke="var(--pri)" stroke-width="2"/><text x="385" y="135" text-anchor="middle" font-weight="700">+</text>
+<circle cx="410" cy="375" r="9" fill="var(--bg)" stroke="var(--fld)" stroke-width="2"/><text x="410" y="379" text-anchor="middle" font-weight="700">−</text>
+<text x="399" y="122" class="m">+ 正極端</text>
+<text x="424" y="396" class="m">− 負極端(接斷電器)</text>
+<rect x="500" y="115" width="20" height="15" fill="var(--wire)"/>
+<g id="sg" opacity="0"><circle cx="520" cy="100" r="8" fill="var(--bg)" stroke="var(--sec)" stroke-width="2"/><text x="520" y="104" text-anchor="middle" font-weight="700">−</text>
+<circle cx="526" cy="395" r="8" fill="var(--bg)" stroke="var(--sec)" stroke-width="2"/><text x="526" y="399" text-anchor="middle" font-weight="700">+</text></g>
+<text x="290" y="352" text-anchor="middle" class="m">白金接點</text>
+<g id="arm"><line x1="310" y1="375" x2="272" y2="375" stroke="var(--fg)" stroke-width="4" stroke-linecap="round"/><rect x="286" y="376" width="10" height="8" fill="var(--fg)"/></g>
+<circle cx="272" cy="375" r="3.5" fill="var(--fg)"/><circle cx="310" cy="375" r="4" fill="var(--bg)" stroke="var(--fg)" stroke-width="2"/>
+<polygon id="cam" fill="var(--wire)" opacity=".8"/>
+<text x="258" y="424" text-anchor="end" class="m">凸輪</text>
+<line x1="328" y1="410" x2="352" y2="410" stroke="var(--fg)" stroke-width="3"/><line x1="328" y1="418" x2="352" y2="418" stroke="var(--fg)" stroke-width="3"/>
+<text x="360" y="448" class="m">電容器</text>
+<circle cx="680" cy="260" r="45" fill="var(--card)" stroke="var(--wire)" stroke-width="2"/>
+<g fill="var(--wire)"><circle cx="725" cy="260" r="4"/><circle cx="680" cy="305" r="4"/><circle cx="635" cy="260" r="4"/><circle cx="680" cy="215" r="4"/></g>
+<line id="rot" x1="680" y1="260" x2="725" y2="260" stroke="var(--fg)" stroke-width="5" stroke-linecap="round"/>
+<circle cx="680" cy="260" r="6" fill="var(--fg)"/>
+<text x="680" y="326" text-anchor="middle" class="m">分電盤</text>
+<rect x="813" y="205" width="14" height="57" fill="#f5b8d0" stroke="var(--wire)"/>
+<rect x="806" y="262" width="28" height="28" fill="var(--wire)"/>
+<line x1="820" y1="290" x2="820" y2="304" stroke="var(--fg)" stroke-width="3"/>
+<text x="820" y="192" text-anchor="middle" class="m">火星塞</text>
+<g id="spk" opacity="0"><circle cx="820" cy="311" r="16" fill="#ffe066" opacity=".55"/><polyline points="820,304 815,308 825,311 816,314 820,318" fill="none" stroke="#fff3a0" stroke-width="2.5"/></g>
+<text x="700" y="495" text-anchor="middle" class="m">車體搭鐵（電流回路）</text>
+<text x="85" y="470" text-anchor="middle" class="m">電瓶負極</text>
+</svg>
+<svg viewBox="0 0 900 130" id="ch" style="margin:6px 0">
+<rect x="40" y="10" width="492" height="96" fill="var(--col)" opacity=".1"/>
+<rect x="532" y="10" width="328" height="96" fill="var(--s)" opacity=".1"/>
+<text x="286" y="24" text-anchor="middle" class="m">接點閉合</text><text x="696" y="24" text-anchor="middle" class="m">接點打開</text>
+<line x1="40" y1="106" x2="860" y2="106" stroke="var(--wire)"/>
+<polyline id="cI" fill="none" stroke="var(--pri)" stroke-width="2.5"/><polyline id="cV" fill="none" stroke="var(--sec)" stroke-width="2.5"/>
+<line id="cur" y1="8" y2="108" stroke="var(--fg)" stroke-dasharray="4 3"/>
+<text x="44" y="124" style="fill:var(--pri);font-size:12px">━ 初級電流</text><text x="150" y="124" style="fill:var(--sec);font-size:12px">━ 次級電壓</text>
+</svg>
+<div id="info"></div>
+<script>
+const T=.6,W=.1,$=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+let p=0,play=true,last=performance.now(),dur=9;
+// windings
+let d="M410,175";for(let i=0;i<16;i++)d+=" q14,5 0,10";$('wp').setAttribute('d',d);
+d="M510,175";for(let i=0;i<32;i++)d+=" q9,2.5 0,5";$('ws').setAttribute('d',d);
+// cam
+(()=>{let pts=[];for(let a=0;a<360;a+=5){const r=24+14*Math.max(0,Math.cos(a*4*Math.PI/180))**3,t=a*Math.PI/180;pts.push((291+r*Math.sin(t)).toFixed(1)+','+(420-r*Math.cos(t)).toFixed(1))}$('cam').setAttribute('points',pts.join(' '))})();
+// arrows
+const mk=(x,y,a,cls)=>{const g=document.createElementNS(NS,'polygon');g.setAttribute('points','-6,-5 6,0 -6,5');g.setAttribute('transform',`translate(${x},${y}) rotate(${a})`);g.setAttribute('class',cls);$('arr').appendChild(g)};
+[[55,230,-90],[200,70,0],[385,100,90],[360,375,180],[220,430,90],[165,475,180],[115,458,-90]].forEach(a=>mk(...a,'ap'));
+[[510,400,90],[680,475,0],[845,400,-90],[820,250,-90],[800,205,180],[780,235,90],[750,260,180],[600,190,-90],[560,110,180],[510,145,90]].forEach(a=>mk(...a,'as'));
+const ap=[...document.querySelectorAll('.ap')],as=[...document.querySelectorAll('.as')];
+ap.forEach(e=>e.style.fill='var(--pri)');as.forEach(e=>e.style.fill='var(--sec)');
+// field lines
+const F=[];[[55,42],[85,56],[115,70]].forEach(([w,h])=>[-1,1].forEach(s=>{const e=document.createElementNS(NS,'path');e.setAttribute('fill','none');e.setAttribute('stroke-width','2.5');e.setAttribute('stroke-dasharray','7 8');e.setAttribute('stroke-linecap','round');$('fld').appendChild(e);F.push({e,w,h,s,o:0})}));
+function M(p){if(p<T){const x=p/T,k=3.2,I=(1-Math.exp(-k*x))/(1-Math.exp(-k));return{I:I*4,B:I,V1:0,V2:.8*Math.exp(-k*x),open:0,u:0}}
+const u=(p-T)/W;if(u<1)return{I:0,B:(1-u)**2,V1:250*(1-u),V2:25*(1-u),open:1,u};return{I:0,B:0,V1:0,V2:0,open:1,u:1}}
+// chart
+(()=>{let a=[],b=[];for(let i=0;i<=300;i++){const m=M(i/300*.9999);a.push((40+i/300*820)+','+(106-m.I/4*88));b.push((40+i/300*820)+','+(106-m.V2/25*88))}$('cI').setAttribute('points',a.join(' '));$('cV').setAttribute('points',b.join(' '))})();
+const flows=[$('fP'),$('fC'),$('fA'),$('fB')];
+function flow(e,s,dt){e.style.opacity=Math.min(1,s*3);e._o=(e._o||0)-s*140*dt;e.style.strokeDashoffset=e._o}
+const txt=[
+['① 通電蓄磁（白金接點閉合）','電流路徑：電瓶(+)→點火開關→電阻器→線圈「+」端→初級線圈→線圈「−」端→白金接點→搭鐵→電瓶(−)。電流因自感不會瞬間到最大，而是逐漸上升，鐵心磁場隨之增強。依右手定則，電流在初級線圈由上往下繞，鐵心上端為 N 極、下端為 S 極。此時次級只有微小感應電壓（遠低於跳火所需），火星塞不跳火。'],
+['② 接點打開 → 磁場崩潰 → 高壓跳火','凸輪頂開白金接點，初級電流瞬間被切斷，磁場快速消失，磁力線切割圈數極多的次級線圈，感應出約 15,000～30,000 V 高壓（次級上端為負、下端為正）。次級電流：次級下端→搭鐵→火星塞接地電極→跳過間隙→中心電極→分電盤→回次級上端。初級同時產生自感電壓（約 200～300 V），電容器吸收它以保護白金接點。'],
+['③ 接點保持打開（磁場已消失）','初級電流為 0，磁場為 0，等待凸輪轉動讓接點再次閉合，進入下一個循環。']];
+function render(dt){
+const m=M(p),o=m.open,u=m.u,B=m.B;
+const sp=o&&u<1&&m.V2>6?(m.V2-6)/19:0;
+const th=25*Math.min(1,Math.max(0,(p-T)/.02));
+$('arm').setAttribute('transform',`rotate(${-th} 310 375)`);
+$('cam').setAttribute('transform',`rotate(${(p-.8)*90} 291 420)`);
+flow($('fP'),m.I/4*.9,dt);flow($('fC'),o&&u<.3?(1-u/.3)*.5:0,dt);
+const s2=sp>0?.4+.6*sp:0;flow($('fA'),s2,dt);flow($('fB'),s2,dt);
+ap.forEach(e=>e.style.opacity=Math.min(1,m.I/4*2));as.forEach(e=>e.style.opacity=Math.min(1,s2*2));
+$('spk').style.opacity=sp>0?.4+.6*sp:0;$('sg').style.opacity=sp>0?1:0;
+$('rot').style.stroke=sp>0?'var(--sec)':'var(--fg)';
+const k=.25+.75*B,col=o?'var(--col)':'var(--fld)';
+F.forEach(f=>{const w=f.w*k*f.s,h=f.h*k;f.e.setAttribute('d',`M460,175 C${460+w},${175-h} ${460+w},${335+h} 460,335`);f.e.style.stroke=col;f.e.style.opacity=B<.02?0:Math.min(1,B*1.3);f._o-=B*60*dt||0;f.e.style.strokeDashoffset=f._o});
+$('cN').style.opacity=B*.85;$('cS').style.opacity=B*.85;
+$('tN').style.opacity=$('tS').style.opacity=.3+.7*B;
+$('rS').textContent=o?'打開':'閉合';$('rI').textContent=m.I.toFixed(1)+' A';$('rB').textContent=Math.round(B*100)+' %';
+$('rV1').textContent=Math.round(m.V1)+' V';$('rV2').textContent=m.V2.toFixed(1)+' kV';
+$('cur').setAttribute('x1',40+p*820);$('cur').setAttribute('x2',40+p*820);
+const i=p<T?0:p<T+W?1:2;if(render.i!==i){render.i=i;$('info').innerHTML='<h3>'+txt[i][0]+'</h3>'+txt[i][1]}
+$('ph').value=Math.round(p*1000)}
+F.forEach(f=>f._o=0);
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(play){p=(p+dt/dur)%1}render(dt);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const stop=()=>{play=false;$('play').textContent='▶ 播放'};
+$('play').onclick=()=>{play=!play;$('play').textContent=play?'⏸ 暫停':'▶ 播放'};
+$('s1').onclick=()=>{p=.45;stop()};$('s2').onclick=()=>{p=T+.005;stop()};
+$('ph').oninput=e=>{p=e.target.value/1000;stop()};
+$('spd').oninput=e=>dur=+e.target.value;
+</script></body></html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>機械式汽油泵 互動教學</title>
+<style>
+:root{--bg:#f4f7fa;--card:#fff;--ink:#12263a;--mut:#51657a;--line:#c5d1dd;--body:#dbe8f5;--bst:#3b82c4;--ch:#f6b1cf;--cam:#9fb0c2;--arm:#c58a5b;--chip:#fff;--ac:#0e7c86;--fuel:#d97706;--ok:#1f9d55;--no:#d64545;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1622;--card:#142233;--ink:#e6eef6;--mut:#9db0c3;--line:#2c4057;--body:#1c3a5a;--bst:#5aa6e6;--ch:#a2507f;--cam:#5f7388;--arm:#a8744d;--chip:#1b2f45;--ac:#4cc3cd;--fuel:#f5a524;--ok:#3ecf7a;--no:#ff6b6b}}
+:root[data-theme="dark"]{--bg:#0c1622;--card:#142233;--ink:#e6eef6;--mut:#9db0c3;--line:#2c4057;--body:#1c3a5a;--bst:#5aa6e6;--ch:#a2507f;--cam:#5f7388;--arm:#a8744d;--chip:#1b2f45;--ac:#4cc3cd;--fuel:#f5a524;--ok:#3ecf7a;--no:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:14px}
+h1{font-size:1.35rem;margin:4px 0 2px;letter-spacing:.02em}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:inherit;fill:var(--ink)}
+.pipe{fill:none;stroke:var(--line);stroke-width:14;stroke-linejoin:round}
+.chip rect{fill:var(--chip);stroke:var(--line);stroke-width:1.5}
+.chip text{font-size:17px;text-anchor:middle;dominant-baseline:central}
+.chip{cursor:pointer}.chip.on rect{stroke:var(--ac);stroke-width:3}
+.lead{stroke:var(--mut);stroke-width:1.5;fill:none}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;font-size:.95rem;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,.chip:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#play{min-width:84px;font-weight:700}
+label{font-size:.88rem;color:var(--mut);display:flex;align-items:center;gap:6px}
+input[type=range]{accent-color:var(--ac)}
+.row{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}
+.row label{flex:1 1 220px}.row input{flex:1}
+#info{margin-top:10px;border-left:6px solid var(--ac)}
+#info h2{margin:0 0 4px;font-size:1.1rem}
+#info p{margin:4px 0;font-size:.95rem}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:.82rem;padding:2px 10px;border-radius:99px;border:1px solid var(--line)}
+.tag b{color:var(--no)}.tag i{font-style:normal;color:var(--ok);font-weight:700}
+#part{margin-top:8px;font-size:.92rem;color:var(--mut)}
+#part strong{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<p style="margin:0 auto;max-width:1100px;padding:10px 16px 0;font-size:14px"><a href="../../" style="color:inherit;opacity:.75;text-decoration:none">← 汽車教學動畫總站</a></p>
+
+<main>
+<h1>機械式汽油泵（膜片式）</h1>
+<p class="sub">按 ▶ 看凸輪帶動搖臂、膜片與進、出油閥；點圖上的零件名稱可查看功能。</p>
+<div class="card">
+<svg id="svg" viewBox="0 0 720 380" role="img" aria-label="機械式汽油泵動態示意圖">
+<!-- housing -->
+<path d="M190 100H470V250H190Z" fill="var(--body)" stroke="var(--bst)" stroke-width="3"/>
+<polyline class="pipe" points="610,60 390,60 390,102"/>
+<polyline class="pipe" points="270,102 270,60 100,60"/>
+<text x="500" y="44" font-size="13" text-anchor="middle" style="fill:var(--mut)">入口端（真空）</text>
+<text x="185" y="44" font-size="13" text-anchor="middle" style="fill:var(--mut)">出口端（壓力）</text>
+<rect x="610" y="28" width="104" height="72" rx="6" fill="var(--body)" stroke="var(--bst)" stroke-width="2"/>
+<rect x="612" y="60" width="100" height="38" fill="var(--fuel)" opacity=".55"/>
+<text x="662" y="46" font-size="16" text-anchor="middle">油箱</text>
+<rect x="8" y="28" width="92" height="98" rx="6" fill="var(--body)" stroke="var(--bst)" stroke-width="2"/>
+<rect id="carbL" x="10" y="90" width="88" height="34" fill="var(--fuel)" opacity=".6"/>
+<line x1="10" x2="98" y1="44" y2="44" stroke="var(--no)" stroke-width="1.5" stroke-dasharray="4 3"/>
+<text x="54" y="18" font-size="14" text-anchor="middle">化油器</text>
+<text id="carbT" x="54" y="144" font-size="13" text-anchor="middle">浮筒室</text>
+<path id="chamber" fill="var(--ch)"/>
+<rect x="252" y="101" width="36" height="35" fill="var(--ch)"/>
+<rect x="372" y="101" width="36" height="35" fill="var(--ch)"/>
+<rect x="318" y="101" width="24" height="35" fill="var(--ch)"/>
+<path id="dome" d="M296 100Q330 62 364 100Z" fill="var(--body)" stroke="var(--bst)" stroke-width="3"/>
+<path id="memb" fill="none" stroke="var(--ink)" stroke-width="3"/>
+<rect x="190" y="100" width="62" height="35" fill="var(--bst)" opacity=".75"/>
+<rect x="288" y="100" width="30" height="35" fill="var(--bst)" opacity=".75"/>
+<rect x="342" y="100" width="30" height="35" fill="var(--bst)" opacity=".75"/>
+<rect x="408" y="100" width="62" height="35" fill="var(--bst)" opacity=".75"/>
+<rect x="252" y="132" width="11" height="6" fill="var(--bst)"/>
+<rect x="277" y="132" width="11" height="6" fill="var(--bst)"/>
+<rect x="382" y="133" width="16" height="3" fill="var(--ink)"/>
+<path id="diaS" fill="none" stroke="var(--arm)" stroke-width="3"/>
+<path id="dia" fill="none" stroke="var(--ink)" stroke-width="5"/>
+<line id="rod" x1="330" x2="330" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/>
+<rect id="slot" x="321" width="18" height="58" rx="5" fill="var(--card)" fill-opacity=".6" stroke="var(--ink)" stroke-width="3"/>
+<rect id="vIn" x="379" width="22" height="6" rx="2"/>
+<rect id="vOut" x="259" width="22" height="6" rx="2"/>
+<path id="sprI" fill="none" stroke="var(--ink)" stroke-width="2"/><path id="sprO" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<g id="dots"></g>
+<!-- arm -->
+<path id="armS" fill="none" stroke="var(--arm)" stroke-width="3"/>
+<path d="M416 326L440 300L464 326Z" fill="var(--mut)"/>
+<g id="arm" transform="translate(440 300)"><path d="M-110 0L0 0L62 -75" fill="none" stroke="var(--ink)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="M-110 0L0 0L62 -75" fill="none" stroke="var(--arm)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>
+<circle cx="440" cy="300" r="6" fill="var(--ink)"/>
+<circle id="pin" cx="330" r="5" fill="var(--ink)"/>
+<defs><marker id="rot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--mut)"/></marker></defs>
+<path d="M539 160 A65 65 0 0 1 600 247" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#rot)"/>
+<circle id="cam" r="45" fill="var(--bst)" fill-opacity=".85" stroke="var(--ink)" stroke-width="2"/>
+<path id="lobe" d="M554.4 195.8A33 33 0 1 0 554.4 254.2L589.6 235.6A12 12 0 0 0 589.6 214.4Z" fill="var(--bst)" fill-opacity=".85" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+<circle id="shaft" cx="539" cy="225" r="28" fill="var(--cam)" stroke="var(--ink)" stroke-width="2"/>
+<circle cx="539" cy="225" r="4" fill="var(--ink)"/>
+<circle id="hi" r="5" fill="var(--fuel)" stroke="var(--ink)" stroke-width="1.5"/>
+<text id="camT" x="560" y="304" font-size="13" text-anchor="middle"></text>
+<g id="labels"></g>
+</svg>
+<div class="ctl">
+<button id="play">▶ 播放</button>
+<button data-ph="intake">吸油時期</button>
+<button data-ph="delivery">送油時期</button>
+<button data-ph="reg">調節時期</button>
+</div>
+<div class="ctl"><span style="font-size:.88rem;color:var(--mut)">凸輪型式</span><button data-cam="lobe">桃形凸輪（凸輪軸）</button><button data-cam="ecc">偏心輪（課本圖）</button></div>
+<div class="row">
+<label>凸輪角度 <input id="ang" type="range" min="0" max="359" value="0"><span id="angT">0°</span></label>
+<label>轉速 <input id="spd" type="range" min="0.15" max="1.5" step="0.05" value="0.5"></label>
+</div>
+<div class="ctl"><label><input id="full" type="checkbox"> 化油器浮筒室已滿（自動：油面到紅色虛線滿油位就進入調節時期，降到約 7 成再恢復送油）</label></div>
+</div>
+<div id="info" class="card"></div>
+<div id="part" class="card"><strong>零件說明</strong>：點選圖中的零件名稱。</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+const PH={
+intake:{t:'吸油時期',c:'凸輪由最低點轉向最高點時，推動搖臂，經由連桿克服膜片彈簧彈力，將膜片往下拉，使泵室產生真空；此時進油閥開、出油閥關，油箱中的汽油被吸入泵室。',v:'<b>真空</b>（約 150～300 mm-Hg）',vi:'進油閥：<i>開</i>',vo:'出油閥：關'},
+delivery:{t:'送油時期',c:'凸輪由最高點轉向最低點時，膜片彈簧伸張將膜片往上推，泵室油壓增大，讓出油閥開、進油閥關，汽油即經出油閥送至化油器。此時搖臂彈簧也伸張，使搖臂隨時靠緊凸輪，防止噪音產生。',v:'<b>壓力</b>（約 0.2～0.4 bar）',vi:'進油閥：關',vo:'出油閥：<i>開</i>'},
+dwell:{t:'凸輪基圓段（等待）',c:'凸輪轉到基圓段，搖臂不再被推動，膜片停在最上方；進、出油閥都關閉，等凸輪鼻轉回來再開始下一次吸油。',v:'維持輸油壓力',vi:'進油閥：關',vo:'出油閥：關'},
+reg:{t:'調節時期',c:'當浮筒室中的存油已滿，泵室中的汽油不能送出，其油壓會將膜片推在最下方，讓進油閥、出油閥均關閉；此時膜片不能上行，搖臂隨凸輪之旋轉而空動。',v:'<b>壓力平衡</b>，膜片被油壓推在最下方，不能上行',vi:'進油閥：關',vo:'出油閥：關'}};
+const PARTS={air:['空氣室','位於泵室上方，利用橡皮減震膜片消除供油時的脈動，使輸油穩定。'],out:['出油閥','送油時開啟，讓汽油由泵室流向化油器；吸油時關閉，防止汽油倒流。'],inn:['進油閥','吸油時開啟，讓油箱的汽油進入泵室；送油時關閉。'],room:['泵室','膜片與閥座之間的空間，吸油時為真空，送油時為壓力端。'],dia:['膜片','上、下運動達到吸油與送油作用，是泵送汽油的主要零件。'],dsp:['膜片彈簧','提供向上的推力，在送油時把膜片往上推，也決定供油壓力。'],rod:['連桿','連接搖臂與膜片，將搖臂的擺動傳給膜片。'],arm:['搖臂','受凸輪驅動，把旋轉運動轉為往復運動；調節時期會空動。'],asp:['搖臂彈簧','使搖臂隨時靠緊凸輪，防止噪音產生。'],cam:['凸輪','裝在引擎凸輪軸（灰色）上，順時針旋轉；橘點為最高點（凸輪鼻），轉到朝向搖臂時，膜片被拉到最下方。桃形凸輪轉到基圓段時搖臂不動；課本圖的偏心輪則持續推動，可切換比較。']};
+const L=[['air',330,46,330,82],['out',150,102,256,116],['inn',520,102,406,116],['room',330,152],['dia',130,192,210,190],['dsp',122,232,316,222],['rod',398,216,334,240],['arm',300,350,380,304],['asp',520,325,447,262],['cam',652,225,590,225]];
+const lg=$('labels');
+L.forEach(([k,x,y,px,py])=>{const g=document.createElementNS(NS,'g');g.setAttribute('class','chip');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.dataset.k=k;const n=PARTS[k][0],w=n.length*18+18;
+if(px!=null){const l=document.createElementNS(NS,'line');l.setAttribute('class','lead');l.setAttribute('x1',x);l.setAttribute('y1',y);l.setAttribute('x2',px);l.setAttribute('y2',py);g.appendChild(l)}
+g.insertAdjacentHTML('beforeend',`<rect x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="13"/><text x="${x}" y="${y}">${n}</text>`);
+const f=()=>{document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===g));$('part').innerHTML=`<strong>${n}</strong>：${PARTS[k][1]}`};
+g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}};lg.appendChild(g)});
+// flow paths
+const PI=[[610,60],[390,60],[390,104],[404,112],[404,134],[392,152],[340,168]],PO=[[320,168],[270,150],[270,138],[284,128],[284,108],[270,100],[270,60],[100,60]];
+const prep=p=>{let s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,s,L:s[s.length-1]}};
+const FI=prep(PI),FO=prep(PO);
+const at=(f,u)=>{const d=u*f.L;let i=1;while(i<f.s.length-1&&f.s[i]<d)i++;const t=(d-f.s[i-1])/(f.s[i]-f.s[i-1]);return[f.p[i-1][0]+(f.p[i][0]-f.p[i-1][0])*t,f.p[i-1][1]+(f.p[i][1]-f.p[i-1][1])*t]};
+const N=9,dI=[],dO=[];
+for(let k=0;k<2;k++)for(let i=0;i<N;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r',4.5);c.setAttribute('fill','var(--fuel)');$('dots').appendChild(c);(k?dO:dI).push(c)}
+const zig=(x,y1,y2,a,n)=>{let d=`M${x} ${y1}`;for(let i=0;i<n;i++)d+=` L${x+(i%2?-a:a)} ${(y1+(y2-y1)*(i+.5)/n).toFixed(1)}`;return d+` L${x} ${y2}`};
+const zig2=(x1,y1,x2,y2,a,n)=>{const dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;let d=`M${x1} ${y1}`;for(let i=0;i<n;i++){const t=(i+.5)/n,s=i%2?-a:a;d+=` L${(x1+dx*t+nx*s).toFixed(1)} ${(y1+dy*t+ny*s).toFixed(1)}`}return d+` L${x2.toFixed(1)} ${y2.toFixed(1)}`};
+// state
+let lobe=true,pr=0,phi=0,playing=false,full=false,dia=177,rodLen=84,vi=0,vo=0,carb=.6,T=0,last=performance.now(),cur='';
+const D=Math.PI/180;
+function setPhase(p){cur=p;const o=PH[p];$('info').innerHTML=`<h2>${o.t}</h2><p>${o.c}</p><div class="tags"><span class="tag">泵室：${o.v}</span><span class="tag">${o.vi}</span><span class="tag">${o.vo}</span></div>`;document.querySelectorAll('[data-ph]').forEach(b=>b.classList.toggle('on',b.dataset.ph===p))}
+function frame(ts){
+const dt=Math.min(.05,(ts-last)/1000);last=ts;T+=dt;
+if(playing){phi=(phi+dt*$('spd').value*2*Math.PI)%(2*Math.PI);const dg=Math.round(phi/D)%360;$('ang').value=dg;$('angT').textContent=dg+'°'}
+const cx=539+12*Math.cos(phi),cy=225+12*Math.sin(phi);
+const h=lobe?Math.max(33,12-45*Math.cos(phi)):45-12*Math.cos(phi),act=!lobe||12-45*Math.cos(phi)>33.5;
+$('lobe').setAttribute('transform',`rotate(${phi/D} 539 225)`);
+$('cam').setAttribute('cx',cx);$('cam').setAttribute('cy',cy);
+$('hi').setAttribute('cx',539+50*Math.cos(phi));$('hi').setAttribute('cy',225+50*Math.sin(phi));
+const ct=!act?'基圓段：搖臂不被推動':Math.sin(phi)>0?'↑ 轉向最高點':'↓ 轉向最低點';if($('camT').textContent!==ct)$('camT').textContent=ct;
+const c0=Math.max(-1,Math.min(1,(95-h)/97));
+const a=Math.atan2(75,62)-Math.acos(c0);
+$('arm').setAttribute('transform',`translate(440 300) rotate(${a/D})`);
+const pinY=300-110*Math.sin(a);
+$('pin').setAttribute('cy',pinY);
+const tgt=pinY-123,d0=dia;let mv=false;
+if(full){if(tgt>dia){mv=tgt-dia>.3;dia+=(tgt-dia)*Math.min(1,dt*12)}}else dia+=(tgt-dia)*Math.min(1,dt*30);
+rodLen+=(116-rodLen)*Math.min(1,dt*(full?5:30));
+const ph=full?(mv?'intake':'reg'):(!act?'dwell':Math.sin(phi)>0?'intake':'delivery');
+if(ph!==cur)setPhase(ph);
+const cc=2*(dia-95);
+$('chamber').setAttribute('d',`M210 135H450V190Q330 ${cc} 210 190Z`);
+$('dia').setAttribute('d',`M210 190Q330 ${cc} 450 190`);
+$('diaS').setAttribute('d',zig(330,dia+6,246,17,8));
+const r=$('rod');r.setAttribute('y1',dia);r.setAttribute('y2',dia+rodLen);$('slot').setAttribute('y',dia+rodLen-50);
+const k=Math.min(1,dt*12);
+vi+=((ph==='intake'?1:0)-vi)*k;vo+=((ph==='delivery'?1:0)-vo)*k;
+$('vIn').setAttribute('y',102+12*vi);$('vIn').setAttribute('fill',vi>.5?'var(--ok)':'var(--no)');
+$('vOut').setAttribute('y',127-14*vo);$('vOut').setAttribute('fill',vo>.5?'var(--ok)':'var(--no)');
+$('sprI').setAttribute('d',zig(390,108+12*vi,133,7,6));$('sprO').setAttribute('d',zig(270,103,127-14*vo,7,6));
+$('memb').setAttribute('d',`M300 100Q330 ${84-10*vo} 360 100`);
+const sa=Math.sin(a),ca=Math.cos(a);
+$('armS').setAttribute('d',zig2(446,252,440+8.2*ca+24.8*sa,300+8.2*sa-24.8*ca,6,6));
+for(let i=0;i<N;i++){
+let p=at(FI,(T*.5+i/N)%1);dI[i].setAttribute('cx',p[0]);dI[i].setAttribute('cy',p[1]);dI[i].setAttribute('opacity',vi>.5?1:0);
+p=at(FO,(T*.5+i/N)%1);dO[i].setAttribute('cx',p[0]);dO[i].setAttribute('cy',p[1]);dO[i].setAttribute('opacity',vo>.5?1:0)}
+if(playing)carb-=dt*$('spd').value*.06;
+if(ph==='delivery'&&d0>dia)carb+=(d0-dia)/31*.15;
+carb=Math.max(.1,Math.min(1,carb));
+const bot=Math.cos(phi)<-.97;
+if(playing&&bot&&!full&&carb>=.85){full=true;$('full').checked=true}
+else if(playing&&bot&&full&&carb<=.7){full=false;$('full').checked=false}
+const lv=96*carb;$('carbL').setAttribute('y',126-lv);$('carbL').setAttribute('height',lv);
+$('carbT').textContent=full?'浮筒室已滿':'浮筒室';
+requestAnimationFrame(frame)}
+function setPlay(v){playing=v;$('play').textContent=v?'⏸ 暫停':'▶ 播放'}
+$('play').onclick=()=>setPlay(!playing);
+const setCam=v=>{lobe=v;$('cam').style.display=v?'none':'';$('lobe').style.display=v?'':'none';$('shaft').setAttribute('r',v?20:28);document.querySelectorAll('[data-cam]').forEach(b=>b.classList.toggle('on',(b.dataset.cam==='lobe')===v))};
+document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>setCam(b.dataset.cam==='lobe'));setCam(true);
+$('ang').oninput=e=>{setPlay(false);phi=e.target.value*D;$('angT').textContent=e.target.value+'°'};
+$('full').onchange=e=>{full=e.target.checked;carb=full?.9:.6};
+document.querySelectorAll('[data-ph]').forEach(b=>b.onclick=()=>{const p=b.dataset.ph;setPlay(false);
+full=p==='reg';$('full').checked=full;carb=full?.9:.6;phi=(p==='intake'?150:p==='delivery'?210:180)*D;$('ang').value=phi/D;$('angT').textContent=Math.round(phi/D)+'°'});
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

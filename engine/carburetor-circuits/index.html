@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>化油器六大油路・互動教學</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#17324d;--mut:#5b6b7b;--line:#c9d2db;--body:#cfd6dd;--bore:#f7fafc;--air:#6fb2e0;--fuel:#f0a43a;--fuelbg:#fbe0b3;--red:#d0453a;--ok:#2f8f5b;--acc:#17324d;--accfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10171e;--card:#1a232d;--ink:#e6edf3;--mut:#9aabbb;--line:#33414f;--body:#34414d;--bore:#141c24;--air:#5aa3d4;--fuel:#f2b04d;--fuelbg:#6b4a1c;--acc:#e6edf3;--accfg:#10171e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10171e;--card:#1a232d;--ink:#e6edf3;--mut:#9aabbb;--line:#33414f;--body:#34414d;--bore:#141c24;--air:#5aa3d4;--fuel:#f2b04d;--fuelbg:#6b4a1c;--acc:#e6edf3;--accfg:#10171e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.6}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:0 0 2px;letter-spacing:.02em}
+.sub{color:var(--mut);margin:0 0 12px;font-size:.92rem}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;font:inherit;font-size:.9rem;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+svg{width:100%;height:auto;display:block}
+.body{fill:var(--body)}.bore{fill:var(--bore);stroke:var(--line);stroke-width:1.5}
+.ch{fill:none;stroke:var(--fuel);stroke-width:7;opacity:.28;stroke-linejoin:round}
+.chA{fill:none;stroke:var(--air);stroke-width:5;opacity:.3}
+.fl{fill:none;stroke:var(--fuel);stroke-width:4;stroke-dasharray:7 7;animation:fl .7s linear infinite;opacity:0;transition:opacity .25s}
+.fa{fill:none;stroke:var(--air);stroke-width:3;stroke-dasharray:6 8;animation:fl .9s linear infinite;opacity:0;transition:opacity .25s}
+@keyframes fl{to{stroke-dashoffset:-14}}
+.t{font-size:11px;fill:var(--ink)}.tm{font-size:10px;fill:var(--mut)}
+.dim{opacity:.18}.hl{filter:url(#glow)}
+.mist{fill:var(--fuel);transition:opacity .3s}
+g[data-c]{transition:opacity .3s}
+.ctl{display:grid;gap:10px;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{font-size:.92rem}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;border-radius:8px;font:inherit;font-size:.92rem;cursor:pointer}
+.btn.p{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible{outline:3px solid var(--fuel);outline-offset:2px}
+input[type=range]{flex:1;min-width:160px;accent-color:var(--fuel)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat div{background:var(--bg);border-radius:8px;padding:6px 10px;font-size:.85rem;color:var(--mut)}
+.stat b{display:block;font-size:1.15rem;color:var(--ink)}
+.meter{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--fuel),var(--air));margin:6px 0 2px}
+.meter i{position:absolute;top:-4px;width:6px;height:20px;border-radius:3px;background:var(--ink);transition:left .3s}
+.ml{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mut)}
+h2{font-size:1.1rem;margin:10px 0 4px}
+.info p{margin:4px 0;font-size:.92rem}.info ul,.info ol{margin:4px 0;padding-left:1.4rem;font-size:.92rem}
+.tag{display:inline-block;background:var(--fuelbg);color:var(--ink);border-radius:6px;padding:1px 8px;font-size:.85rem}
+.note{font-size:.85rem;color:var(--mut);min-height:1.4em}
+.q{margin:8px 0}.q p{margin:2px 0;font-size:.92rem}.q button{margin:2px 4px 2px 0}
+.q .r{font-size:.85rem;margin-left:4px}
+@media(prefers-reduced-motion:reduce){.fl,.fa{animation:none}}
+</style>
+</head>
+<body>
+<p style="margin:0 auto;max-width:1100px;padding:10px 16px 0;font-size:14px"><a href="../../" style="color:inherit;opacity:.75;text-decoration:none">← 汽車教學動畫總站</a></p>
+
+<div class="wrap">
+<h1>化油器六大油路・互動示範</h1>
+<p class="sub">教材：汽油引擎燃料系統 3-4。拖動節氣門、切換阻風門或猛踩踏板，觀察各油路何時作用。</p>
+<div class="tabs" id="tabs" role="group" aria-label="選擇油路"></div>
+<div class="grid">
+<div>
+<div class="card">
+<svg id="svg" viewBox="0 0 580 440" role="img" aria-label="化油器剖面示意圖">
+<defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="3" flood-color="#f5a524"/></filter></defs>
+<rect x="20" y="20" width="540" height="410" rx="14" class="body"/>
+<path class="bore" d="M150,30 L250,30 L250,150 Q250,185 228,200 L228,215 Q250,235 250,270 L250,420 L150,420 L150,270 Q150,235 172,215 L172,200 Q150,185 150,150 Z"/>
+<rect class="bore" x="330" y="150" width="190" height="170"/>
+<rect class="bore" x="50" y="240" width="60" height="170"/>
+<text class="tm" x="200" y="22" text-anchor="middle">空氣入口</text>
+<text class="tm" x="146" y="209" text-anchor="end">文氏管</text>
+<text class="tm" x="200" y="436" text-anchor="middle">進氣歧管（往引擎）</text>
+<g id="parts"></g>
+
+<g data-c="float" id="g-float">
+<rect id="fuel" x="330" y="255" width="190" height="65" fill="var(--fuelbg)"/>
+<path class="ch" d="M350,95 L350,150"/><path class="fl" data-f="inlet" d="M350,95 L350,150"/>
+<path class="chA" d="M500,150 L500,100 L250,100"/><path class="fa" data-f="vent" d="M500,150 L500,100 L250,100"/>
+<rect id="flt" x="385" y="247" width="90" height="38" rx="8" fill="#6aa36b" stroke="var(--ink)"/>
+<line id="arm" x1="385" y1="262" x2="352" y2="160" stroke="var(--ink)" stroke-width="2.5"/>
+<polygon id="needle" points="350,143 345,158 355,158" fill="var(--red)"/>
+<text class="t" x="430" y="270" text-anchor="middle">浮筒</text>
+<text class="t" x="338" y="140">針閥</text>
+<text class="t" x="425" y="168">浮筒室</text>
+<text class="tm" x="400" y="94">通氣管（平衡式）</text>
+</g>
+
+<g data-c="high" id="g-high">
+<path class="ch" d="M330,304 L290,304 L290,210 L228,210"/><path class="fl" data-f="high" d="M330,304 L290,304 L290,210 L228,210"/>
+<path class="chA" d="M250,125 L270,125 L270,235 L290,235"/><path class="fa" data-f="high" d="M250,125 L270,125 L270,235 L290,235"/>
+<rect x="283" y="240" width="14" height="56" fill="none" stroke="var(--ink)" stroke-dasharray="3 3"/>
+<rect x="313" y="297" width="8" height="14" fill="var(--ink)"/>
+<text class="t" x="258" y="118">高速空氣嘴</text>
+<text class="t" x="300" y="205">高速噴油嘴</text>
+<text class="t" x="304" y="326" style="display:none">主量油嘴</text>
+<text class="tm" x="300" y="258">乳化管</text>
+<line x1="352" y1="302" x2="323" y2="303" stroke="var(--mut)" stroke-width="1"/>
+<text class="tm" x="354" y="306">主量油嘴</text>
+</g>
+
+<g data-c="power" id="g-power">
+<!-- 真空孔道：由活塞室通到節氣門下方（進氣歧管側） -->
+<path class="chA" d="M349,248 L366,248 L366,416 L236,416"/>
+<path class="fa" data-f="vac" d="M349,248 L366,248 L366,416 L236,416"/>
+<circle cx="236" cy="416" r="3.5" fill="var(--air)"/>
+<text class="tm" x="262" y="411">真空孔道</text>
+<!-- 化油器上的強力油閥 -->
+<rect x="335" y="200" width="14" height="58" fill="var(--bore)" stroke="var(--ink)"/>
+<polyline id="mspr" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+<rect id="mpist" x="336" y="212" width="12" height="4" fill="var(--ink)"/>
+<rect x="335" y="258" width="14" height="3" fill="var(--ink)"/>
+<path class="ch" d="M335,267 L290,267"/><path class="fl" data-f="power" d="M335,267 L290,267"/>
+<rect x="335" y="273" width="4" height="3" fill="#8a5a2b"/><rect x="345" y="273" width="4" height="3" fill="#8a5a2b"/>
+<rect x="335" y="261" width="1.5" height="12" fill="#8a5a2b"/><rect x="347.5" y="261" width="1.5" height="31" fill="#8a5a2b"/><rect x="335" y="276" width="1.5" height="16" fill="#8a5a2b"/>
+<line id="mstem" x1="342" y1="216" x2="342" y2="277" stroke="var(--ink)" stroke-width="1.5"/>
+<rect id="mhead" x="338" y="277" width="8" height="4" fill="var(--red)"/>
+<circle cx="342" cy="246" r="52" fill="none" stroke="var(--fuel)" stroke-dasharray="3 3" opacity=".0"/>
+<!-- 放大圖 -->
+<rect x="400" y="324" width="152" height="104" rx="8" fill="var(--card)" stroke="var(--fuel)" stroke-width="1.5"/>
+<text class="t" x="408" y="338">強力油閥（放大）</text>
+<rect x="462" y="344" width="32" height="44" fill="var(--bore)" stroke="var(--ink)" stroke-width="1.5"/>
+<polyline id="ispr" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<rect id="ipist" x="464" y="354" width="28" height="6" fill="var(--ink)"/>
+<path class="chA" d="M462,381 L410,381"/><path class="fa" data-f="vac" d="M462,381 L410,381"/>
+<text class="tm" x="408" y="376">真空</text>
+<rect x="462" y="388" width="32" height="4" fill="var(--ink)"/>
+<rect id="ifc" x="466" y="392" width="24" height="10" fill="var(--fuelbg)" opacity="0"/>
+<rect x="466" y="406" width="24" height="16" fill="var(--fuelbg)"/>
+<rect x="462" y="392" width="4" height="0.1" fill="none"/>
+<rect x="462" y="402" width="4" height="20" fill="#8a5a2b"/><rect x="490" y="392" width="4" height="30" fill="#8a5a2b"/><rect x="462" y="388" width="4" height="4" fill="#8a5a2b"/>
+<rect x="466" y="402" width="8" height="4" fill="#8a5a2b"/><rect x="482" y="402" width="8" height="4" fill="#8a5a2b"/>
+<path class="ch" d="M466,397 L410,397"/><path class="fl" data-f="power" d="M466,397 L410,397"/>
+<text class="tm" x="406" y="412">至高速油道</text>
+<line id="istem" x1="478" y1="360" x2="478" y2="406" stroke="var(--ink)" stroke-width="3"/>
+<path id="ihead" d="M472,406 L484,406 L484,412 L472,412 Z" fill="var(--red)"/>
+<text class="tm" x="498" y="350">彈簧</text>
+<text class="tm" x="498" y="372">真空活塞</text>
+<text class="tm" x="498" y="403">強力油嘴</text>
+<text class="tm" x="498" y="418">強力油閥</text>
+</g>
+
+<g data-c="idle" id="g-idle">
+<path class="ch" d="M290,304 L290,366 L250,366 M290,338 L250,338"/><path class="fl" data-f="idle" d="M290,314 L290,366 L250,366 M290,338 L250,338"/>
+<rect x="298" y="312" width="52" height="20" rx="3" fill="var(--card)" stroke="var(--ink)"/>
+<line id="plg" x1="298" y1="322" x2="285" y2="322" stroke="var(--red)" stroke-width="6"/>
+<text class="tm" x="324" y="326" text-anchor="middle" style="font-size:9.5px">熄火電磁閥</text>
+<polygon points="276,360 276,372 262,366" fill="#8a5a2b"/><rect x="276" y="362" width="22" height="8" fill="#8a5a2b"/>
+<text class="t" x="258" y="383">混合比調整螺絲</text>
+<text class="t" x="258" y="333">低速油嘴</text>
+<text class="t" x="258" y="360" style="display:none"></text>
+<text class="tm" x="256" y="395">怠速噴油嘴</text>
+</g>
+
+<g data-c="accel" id="g-accel">
+<path class="ch" d="M60,404 L36,404 L36,165 L150,165"/><path class="fl" data-f="accel" d="M60,404 L36,404 L36,165 L150,165"/>
+<rect id="pf" x="50" y="304" width="60" height="106" fill="var(--fuelbg)"/>
+<rect id="pst" x="62" y="290" width="36" height="14" fill="var(--ink)"/>
+<line x1="150" y1="350" x2="200" y2="350" stroke="var(--mut)" stroke-width="2"/>
+<line id="tlv" x1="150" y1="350" x2="136" y2="388" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>
+<line id="pul" x1="136" y1="388" x2="145" y2="250" stroke="var(--ink)" stroke-width="2"/>
+<line id="spr" x1="140" y1="340" x2="142" y2="300" stroke="var(--ink)" stroke-width="7" stroke-dasharray="2 2"/>
+<line id="rod" x1="80" y1="290" x2="80" y2="250" stroke="var(--ink)" stroke-width="3"/>
+<polyline id="crk" points="80,250 125,250 145,250" fill="none" stroke="#8a5a2b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="125" cy="250" r="4" fill="var(--bore)" stroke="var(--ink)"/>
+<path d="M150,161 L162,161 L162,172 L156,172 L156,169 L150,169 Z" fill="var(--ink)"/>
+<text class="t" x="52" y="232">加速泵</text>
+<text class="tm" x="40" y="158">加速噴油嘴</text>
+<text class="tm" x="40" y="205">加速泵控制桿</text>
+<text class="tm" x="58" y="426">節氣門控制桿</text>
+<text class="tm" x="156" y="290" style="display:none"></text>
+</g>
+
+<g data-c="choke" id="g-choke">
+<line id="chk" x1="-48" y1="0" x2="48" y2="0" stroke="var(--red)" stroke-width="5" stroke-linecap="round" style="transform:translate(200px,70px) rotate(90deg);transition:transform .35s"/>
+<circle cx="200" cy="70" r="5" fill="var(--ink)"/>
+<text class="t" x="258" y="73">阻風門</text>
+</g>
+
+<g id="thr">
+<line id="thv" x1="-48" y1="0" x2="48" y2="0" stroke="var(--ink)" stroke-width="5" stroke-linecap="round" style="transform:translate(200px,350px) rotate(8deg);transition:transform .15s"/>
+<circle cx="200" cy="350" r="5" fill="var(--bore)" stroke="var(--ink)"/>
+<text class="t" x="255" y="356">節氣門</text>
+</g>
+<ellipse id="m1" class="mist" cx="200" cy="245" rx="34" ry="32" opacity="0"/>
+<ellipse id="m2" class="mist" cx="226" cy="372" rx="24" ry="10" opacity="0"/>
+<ellipse id="m4" class="mist" cx="234" cy="336" rx="15" ry="7" opacity="0"/>
+<ellipse id="m3" class="mist" cx="166" cy="190" rx="16" ry="18" opacity="0"/>
+<g id="pts"></g>
+</svg>
+<div class="note" id="note"></div>
+</div>
+
+<div class="card ctl">
+<div class="row"><label for="sl">節氣門開度 <b id="tv">0%</b></label><input id="sl" type="range" min="0" max="100" value="0"></div>
+<div class="row">
+<button class="btn" id="stomp">猛踩加速踏板</button>
+<button class="btn" id="rel">放鬆踏板</button>
+<button class="btn" id="ck" aria-pressed="false">阻風門：開</button>
+<button class="btn" id="ig" aria-pressed="true">點火開關：ON</button>
+<label><input type="checkbox" id="ft"> 模擬熄火電磁閥故障</label>
+</div>
+</div>
+</div>
+
+<div>
+<div class="card">
+<div class="stat"><div>引擎狀態<b id="st">怠速</b></div><div>轉速<b id="rpm">800 rpm</b></div></div>
+<div class="ml"><span>混合比</span><b id="ratio" style="color:var(--ink)"></b></div>
+<div class="meter"><i id="mk"></i></div>
+<div class="ml"><span>濃 8:1</span><span>稀 16:1</span></div>
+</div>
+<div class="card info" id="info" style="margin-top:14px"></div>
+</div>
+</div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const CIR=[["all","總覽（即時）"],["float","浮筒油路"],["idle","怠速及低速油路"],["high","高速油路"],["accel","加速油路"],["power","強力油路"],["choke","阻風油路"]];
+const INFO={
+all:{h:"總覽：依運轉狀態切換油路",b:"<p>化油器為使引擎在冷車起動、怠速、高速、加速、全負荷等狀態都獲得適當混合比，具有六大油路。</p><ul><li>節氣門全閉～1/4：怠速及低速油路</li><li>1/4～全開：高速油路</li><li>3/4 以上：強力油路補濃</li><li>猛踩踏板瞬間：加速油路</li><li>冷車：阻風油路（最濃）</li><li>浮筒油路：隨時維持油面</li></ul><p>點選上方分頁，可單獨檢視並自動套用示範條件。</p>"},
+float:{h:"浮筒油路（float circuit）",b:"<p><span class='tag'>隨時作用</span> 貯存汽油並維持浮筒室油面高度。</p><ul><li>組成：浮筒、浮筒臂及唇片、針閥、通氣管</li><li>油面應比文氏管內主噴油嘴（高速噴油嘴）略低約 1～1.5mm（圖為示意，未按比例）</li><li>油面太高→混合比濃；太低→混合比稀</li><li>油面太低時，將浮筒臂或唇片調低；太高則調高</li><li>外通孔式（非平衡式）易造成 HC 汙染，已淘汰</li><li>內通孔式（平衡式）濾清器阻塞時不會過濃，但熱怠速時蒸發量大，需設熱怠速補償閥</li></ul>"},
+idle:{h:"怠速及低速油路（idle and low speed circuit）",b:"<p><span class='tag'>節氣門全閉～1/4 開</span> 混合比約 11～13：1。</p><ul><li>混合比調整螺絲為錐形：鎖入→孔徑變小→變稀；放鬆→孔徑變大→變濃</li><li>節氣門關閉時：汽油從怠速噴油嘴（節氣門下方）噴出</li><li>節氣門開啟後至 1/4 開時：汽油從低速油嘴（節氣門略上方）噴出少許，也從怠速噴油嘴噴出</li><li>怠速及低速油路位置比浮筒室油面低，但低速油道之最高點仍比浮筒油面高約 1～1.5mm</li><li>熄火電磁閥：IG ON 時作用、油路暢通；IG OFF 時關閉低速油路。失效時引擎沒有慢車，其他油路仍正常。</li></ul><p>試試：勾選「模擬熄火電磁閥故障」，節氣門回到 0%。</p>"},
+high:{h:"高速油路（high speed circuit）",b:"<p><span class='tag'>節氣門 1/4～全開</span> 混合比約 14～16：1。</p><ul><li>高速噴油嘴在文氏管最小處，較浮筒油面略高約 1～1.5mm</li><li>主量油嘴供應低速與高速所需油量，號數愈大孔徑愈大→愈濃</li><li>高速空氣嘴（乳化管、空氣分供管）使空氣先與汽油混合促進汽化，並防止高速時虹吸造成過濃；號數愈大進氣愈多→愈稀</li></ul>"},
+accel:{h:"加速油路（accelerating circuit）",b:"<p><span class='tag'>猛踩踏板瞬間</span> 補償突然變稀的混合比。</p><ul><li>節氣門突然大開，大量空氣進入，易造成加速遲滯或化油器回火</li><li>加速泵將汽油強力噴出，與文氏管空氣混合</li><li>機構：節氣門控制桿經拉桿（含彈簧）帶動加速泵控制桿，將加速泵柱塞壓下；節氣門開得愈快，噴油愈強</li><li>加速噴油嘴在文氏管略上方，突出於空氣管壁，噴油口向下</li><li>放鬆踏板時泵室產生真空，吸入浮筒室汽油。每踩一次才泵油一次，須放鬆後再踩才會再噴</li></ul><p>試試：連按兩次「猛踩」，第二次不會噴油。</p>"},
+power:{h:"強力油路（power circuit）",b:"<p><span class='tag'>節氣門 3/4 以上</span> 供爬坡、重負荷用，混合比約 12～13：1，產生最大動力。沒有單獨的噴油嘴，汽油仍由高速噴油嘴噴出，所以又稱高速油路之補償油路。</p><h2>真空控制式（課本圖 3-7）</h2><ol><li>節氣門開度小於 3/4：進氣歧管真空高，經真空孔道把真空活塞吸上、壓縮彈簧，強力油閥關閉。</li><li>節氣門開度達 3/4 以上：歧管真空降低，吸力小於彈簧力，彈簧把活塞推下。</li><li>活塞下推強力油閥，打開強力油嘴。</li><li>浮筒室汽油流經強力油嘴，進入高速油道，由高速噴油嘴噴出，混合氣變濃。</li></ol><p id='pstate'></p><p>看放大圖：左邊藍色虛線是真空，右邊的活塞、彈簧和油閥會隨節氣門開度動作。</p><h2>機械控制式（課本圖 3-8）</h2><p>量油桿被拉高，較小直徑部分在主量油嘴內，間隙變大、供油增加。（本示範未繪製）</p>"},
+choke:{h:"阻風油路（choke circuit）",b:"<p><span class='tag'>冷車</span> 混合比最濃，約 8～10：1。</p><ul><li>阻風門裝於文氏管上方，冷車時關閉，使高速、低速油路同時作用，提高冷車發動性及運轉穩定性</li><li>達工作溫度後阻風門打開，恢復適當混合比</li><li>阻風門關閉時，經連桿與快怠速凸輪使節氣門開啟一些角度，提高怠速轉速以防抖動或熄火（快怠速）</li></ul>"}
+};
+const PRE={float:{t:30,ck:0},idle:{t:0,ck:0},high:{t:50,ck:0},accel:{t:40,ck:0},power:{t:90,ck:0},choke:{t:0,ck:1},all:{}};
+const S={t:0,ck:false,ig:true,ft:false,sel:"all",charged:true,spray:0,tw:null,lastT:0,lastTs:0};
+function el(q){return document.querySelector(q)}
+// tabs
+CIR.forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.dataset.k=k;b.onclick=()=>pick(k);$("tabs").appendChild(b)});
+// particles
+const PT=[];const pg=$("pts");
+for(let i=0;i<18;i++){const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r","2.6");pg.appendChild(c);PT.push({c,y:30+Math.random()*390,l:(Math.random()*1.6-.8)})}
+const hw=y=>50-22*Math.exp(-Math.pow((y-207)/34,2));
+function pick(k){S.sel=k;const p=PRE[k];if(p.t!==undefined){setT(p.t);S.ck=!!p.ck}S.charged=true;render()}
+function setT(v){S.t=v;$("sl").value=v}
+function tween(to,ms,spray){cancelAnimationFrame(S.tw);const from=S.t,st=performance.now();
+ if(spray&&S.charged&&to-from>25){S.spray=1100;S.charged=false}
+ const f=n=>{const k=Math.min(1,(n-st)/ms);setT(from+(to-from)*k);if(S.t<15)S.charged=true;render();if(k<1)S.tw=requestAnimationFrame(f)};S.tw=requestAnimationFrame(f)}
+$("stomp").onclick=()=>tween(100,220,true);
+$("rel").onclick=()=>tween(0,450,false);
+$("sl").oninput=e=>{cancelAnimationFrame(S.tw);const v=+e.target.value,n=performance.now();
+ if(n-S.lastTs<180&&v-S.lastT>25&&S.charged){S.spray=1100;S.charged=false}
+ S.lastT=v;S.lastTs=n;S.t=v;if(v<15)S.charged=true;render()};
+$("ck").onclick=()=>{S.ck=!S.ck;render()};
+$("ig").onclick=()=>{S.ig=!S.ig;render()};
+$("ft").onchange=e=>{S.ft=e.target.checked;render()};
+let D={};
+function derive(){
+ const sol=!S.ig||S.ft,idleZone=S.t<=25;
+ const stall=!S.ig||(sol&&idleZone&&!S.ck);
+ const run=!stall;
+ const idle=run&&!sol&&(idleZone||S.ck);
+ const high=run&&(S.t>=25||S.ck);
+ const power=run&&S.t>=75;
+ const accel=S.spray>0;
+ const minA=S.ck?24:8,ang=minA+(90-minA)*S.t/100;
+ let ratio="—",mid=null;
+ if(run){if(S.ck){ratio="8～10：1（最濃）";mid=9}else if(power){ratio="12～13：1（強力補濃）";mid=12.5}else if(high){ratio="14～16：1";mid=15}else{ratio="11～13：1";mid=12}}
+ D={sol,stall,run,idle,high,power,accel,ang,ratio,mid};
+}
+function render(){
+ derive();
+ $("tv").textContent=Math.round(S.t)+"%";
+ $("ck").textContent="阻風門："+(S.ck?"關閉（冷車）":"開");$("ck").setAttribute("aria-pressed",S.ck);$("ck").classList.toggle("p",S.ck);
+ $("ig").textContent="點火開關："+(S.ig?"ON":"OFF");$("ig").setAttribute("aria-pressed",S.ig);$("ig").classList.toggle("p",!S.ig);
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===S.sel));
+ const i=INFO[S.sel];$("info").innerHTML=`<h2 style="margin-top:0">${i.h}</h2>`+i.b;
+ const ps=$("pstate");if(ps)ps.innerHTML=!D.run?"目前引擎熄火，沒有進氣真空。":D.power?"<b>目前：</b>節氣門 ≥ 3/4，歧管真空降低 → 彈簧把活塞推下 → 強力油閥下壓、強力油嘴打開，汽油補入高速油道。":"<b>目前：</b>節氣門未達 3/4，歧管真空高 → 活塞被吸上並壓縮彈簧 → 強力油閥關閉，不額外供油。";
+ el("#thv").style.transform=`translate(200px,350px) rotate(${D.ang}deg)`;
+ el("#chk").style.transform=`translate(200px,70px) rotate(${S.ck?3:90}deg)`;
+ const act={float:D.run,idle:D.idle,high:D.high,accel:D.accel,power:D.power,vac:D.run&&!D.power,choke:S.ck};
+ ["float","idle","high","accel","power","choke"].forEach(c=>{const g=$("g-"+c);g.classList.toggle("dim",S.sel!=="all"&&S.sel!==c);g.classList.toggle("hl",S.sel===c)});
+ document.querySelectorAll("[data-f]").forEach(p=>{const k=p.dataset.f;p.style.opacity=(k==="inlet"?(D.run&&D.lvl>255):k==="vent"?D.run:act[k])?1:0});
+ // accel piston
+ const py=290+50*S.t/100;$("pst").setAttribute("y",py);const ar=(D.ang-8)*1.1+110,rd=ar*Math.PI/180,E=[150+40*Math.cos(rd),350+40*Math.sin(rd)],Q=[145,250-(py-290)],R=[80,py-40],sa=f=>[E[0]+(Q[0]-E[0])*f,E[1]+(Q[1]-E[1])*f],s1=sa(.35),s2=sa(.6);
+ $("rod").setAttribute("y1",py);$("rod").setAttribute("y2",R[1]);
+ $("crk").setAttribute("points",`${R[0]},${R[1]} 125,250 ${Q[0]},${Q[1]}`);
+ $("tlv").setAttribute("x2",E[0]);$("tlv").setAttribute("y2",E[1]);
+ $("pul").setAttribute("x1",E[0]);$("pul").setAttribute("y1",E[1]);$("pul").setAttribute("x2",Q[0]);$("pul").setAttribute("y2",Q[1]);
+ $("spr").setAttribute("x1",s1[0]);$("spr").setAttribute("y1",s1[1]);$("spr").setAttribute("x2",s2[0]);$("spr").setAttribute("y2",s2[1]);
+ const fy=S.charged?py+14:Math.max(py+14,372);$("pf").setAttribute("y",fy);$("pf").setAttribute("height",410-fy);
+ // power valve
+ const op=D.power,zg=(cx,y0,y1,am,n)=>{const q=[cx+","+y0];for(let k=1;k<n;k++)q.push((cx+(k%2?am:-am))+","+(y0+(y1-y0)*k/n));q.push(cx+","+y1);return q.join(" ")};
+ const mp=op?230:212,ip=op?368:354,mh=op?284:277,ih=op?414:406,hc=op?"var(--ok)":"var(--red)";
+ $("mpist").setAttribute("y",mp);$("mspr").setAttribute("points",zg(342,201,mp,4,7));$("mstem").setAttribute("y1",mp+4);$("mstem").setAttribute("y2",mh);$("mhead").setAttribute("y",mh);$("mhead").setAttribute("fill",hc);
+ $("ipist").setAttribute("y",ip);$("ispr").setAttribute("points",zg(478,345,ip,7,7));$("istem").setAttribute("y1",ip+6);$("istem").setAttribute("y2",ih);$("ihead").setAttribute("d",`M472,${ih} L484,${ih} L484,${ih+6} L472,${ih+6} Z`);$("ihead").setAttribute("fill",hc);$("ifc").setAttribute("opacity",op?1:0);
+ // plunger
+ $("plg").setAttribute("x2",D.sol?285:297);
+ $("m1").style.opacity=D.high?(S.ck?.8:D.power?.75:.5):0;
+ $("m2").style.opacity=D.idle?.65:0;
+ $("m4").style.opacity=D.idle&&(S.t>3||S.ck)?.55:0;
+ $("m3").style.opacity=D.accel?.9:0;
+ // stats
+ $("st").textContent=!S.ig?"熄火（IG OFF）":D.stall?"熄火（沒有慢車）":S.t<=25?(S.ck?"快怠速":"怠速"):S.t>=75?"重負荷":"中高速";
+ $("rpm").textContent=D.run?(Math.round(((S.ck?1400:800)+S.t*52)/10)*10)+" rpm":"0 rpm";
+ $("ratio").textContent=D.accel?"加速泵瞬間補油":D.ratio;
+ $("mk").style.left=D.mid?((D.mid-8)/8*100)*.97+"%":"-10%";
+ let n="";
+ if(!S.ig)n="點火開關 OFF：熄火電磁閥關閉低速油路，防止汽油被吸入。";
+ else if(S.ft&&D.stall)n="熄火電磁閥失效：低速油路不作用，節氣門關閉即熄火；開大節氣門後其他油路仍正常。";
+ else if(S.ck)n="阻風門關閉：高速、低速油路同時作用，快怠速凸輪使節氣門略開。";
+ else if(D.accel)n="加速泵噴油中：需放鬆踏板（泵室吸滿汽油）後再猛踩，才會再噴。";
+ else if(!S.charged&&S.t>60)n="泵室已排空：放鬆踏板後才會再次泵油。";
+ else if(D.power)n="節氣門 3/4 以上：歧管真空降低，彈簧推下活塞，強力油閥打開，汽油仍由高速噴油嘴噴出。";
+ $("note").textContent=n;
+}
+let last=performance.now();
+function loop(ts){const dt=Math.min(40,ts-last);last=ts;
+ if(S.spray>0){S.spray-=dt;if(S.spray<=0){S.spray=0;render()}}
+ const lvl=255+(D.run?5*Math.sin(ts/380):0);
+ if(lvl!==D.lvl){D.lvl=lvl;$("fuel").setAttribute("y",lvl);$("fuel").setAttribute("height",320-lvl);$("flt").setAttribute("y",lvl-8);$("arm").setAttribute("y1",lvl+7);$("needle").style.transform=`translateY(${Math.max(0,(lvl-255)*1.2+2)}px)`;
+  if(Math.floor(ts/200)!==D.fr){D.fr=Math.floor(ts/200);document.querySelector('[data-f=inlet]').style.opacity=(D.run&&lvl>255)?1:0}}
+ const fa=(D.ang-8)/82,f=D.stall||!D.run?0:(S.ck?.35:1)*(.12+.88*fa);
+ const pinkHi=D.high,pinkId=D.idle;
+ PT.forEach(p=>{p.y+=f*dt*.17;if(p.y>422)p.y=34;const x=200+p.l*hw(p.y)*.9;p.c.setAttribute("cx",x);p.c.setAttribute("cy",p.y);
+  p.c.setAttribute("fill",(pinkHi&&p.y>212&&p.y<345)||(pinkId&&p.y>360)?"var(--fuel)":"var(--air)");p.c.setAttribute("opacity",D.run?.9:.15)});
+ requestAnimationFrame(loop)}
+try{if(localStorage.getItem("x"))void 0}catch(e){}
+render();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

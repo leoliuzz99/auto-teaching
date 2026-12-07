@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>點火系統互動教學</title>
+<style>
+:root{--bg:#f4f6fa;--panel:#fff;--fg:#1a2132;--mut:#5f6a82;--line:#dce1ea;--coil:#f8fafd;
+--lv:#e07800;--hv:#1d6ae0;--gd:#16934c;--sig:#8b4fe8;--pos:#d92d2d;--neg:#1f5fd6;--fld:#0596b5;--spark:#f5b800;--core:#b4bcc9;--hl:#fff3cf;--ac:#1d6ae0;
+color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1219;--panel:#171d28;--fg:#e7ebf3;--mut:#9aa4ba;--line:#2a3243;--coil:#1c2330;--lv:#ff9d2e;--hv:#5b97ff;--gd:#3ccf7e;--sig:#b18cff;--pos:#ff6b6b;--neg:#6aa2ff;--fld:#2ec8e6;--spark:#ffd23f;--core:#4f596b;--hl:#3a3017;--ac:#3f7ff0}}
+:root[data-theme="dark"]{--bg:#0e1219;--panel:#171d28;--fg:#e7ebf3;--mut:#9aa4ba;--line:#2a3243;--coil:#1c2330;--lv:#ff9d2e;--hv:#5b97ff;--gd:#3ccf7e;--sig:#b18cff;--pos:#ff6b6b;--neg:#6aa2ff;--fld:#2ec8e6;--spark:#ffd23f;--core:#4f596b;--hl:#3a3017;--ac:#3f7ff0}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:14px 16px 40px}
+h1{font-size:21px;margin:2px 0}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+button{font:inherit;font-size:14px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 13px;cursor:pointer}
+button:hover{border-color:var(--mut)}
+.tabs button{font-size:15px;font-weight:600}
+.tabs button.on,.phb button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.row label{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:14px}
+.phb{display:flex;flex-wrap:wrap;gap:6px}
+input[type=range]{accent-color:var(--ac)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 11px}
+.card i{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+.card b{font-size:19px;font-variant-numeric:tabular-nums}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.svw{overflow-x:auto}
+#sv{display:block;width:100%;min-width:820px;height:auto}
+#ch{display:block;width:100%;min-width:620px;height:auto;cursor:pointer}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mut);padding:8px 12px;border-bottom:1px solid var(--line)}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:4px 10px;border-radius:999px;color:var(--fg)}.chip.on{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 35%,transparent);font-weight:700}.chip.dim{opacity:.45}.lt{font-weight:600;color:var(--fg)}
+.sw{width:22px;height:4px;border-radius:2px;display:inline-block}
+.dt{width:10px;height:10px;border-radius:50%;display:inline-block}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+.box{padding:12px 16px}
+.box h2{font-size:17px;margin:0 0 6px}
+.box h3{font-size:15px;margin:0 0 6px}
+#pd{margin:0}
+#pl{list-style:none;padding:0;margin:10px 0 0}
+#pl li{padding:6px 10px;border-radius:8px;cursor:pointer;margin:2px 0;font-size:14px}
+#pl li:hover{background:color-mix(in srgb,var(--ac) 8%,transparent)}
+#pl li.on{background:var(--hl);font-weight:600}
+#facts{margin:0;padding-left:20px;font-size:14px}
+#facts li{margin:3px 0}
+.note{font-size:12.5px;color:var(--mut);margin:8px 0 0}
+kbd{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 4px}
+/* svg */
+svg text{font-family:inherit}
+.lb{font-size:14px;fill:var(--fg)}.sm{font-size:12px;fill:var(--mut)}.ttl{font-weight:700}
+.wr{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.wr.lv{stroke:var(--lv)}.wr.hv{stroke:var(--hv)}.wr.gd{stroke:var(--gd)}.wr.sg{stroke:var(--sig)}.wr.nt{stroke:var(--mut)}
+.wind{fill:none;stroke-linecap:round}.wind.lv{stroke:var(--lv);stroke-width:4.5}.wind.hv{stroke:var(--hv);stroke-width:1.8}
+.bx{fill:var(--panel);stroke:var(--mut);stroke-width:1.5}
+.dash{fill:none;stroke:var(--mut);stroke-width:1.4;stroke-dasharray:6 5}
+.cbx{fill:var(--coil);stroke:var(--mut);stroke-width:1.6}
+.core{fill:var(--core)}
+.fl{fill:none;stroke:var(--fld);stroke-width:2.2;stroke-dasharray:6 4}
+.far,.cfa{fill:var(--fld)}
+.pole{font-weight:800;font-size:17px;text-anchor:middle}
+.term{stroke-width:2.6;fill:var(--panel)}.term.pos{stroke:var(--pos)}.term.neg{stroke:var(--neg)}.term.nu{stroke:var(--mut)}
+.tt{font-weight:800;font-size:17px;text-anchor:middle;fill:var(--fg)}
+.ttp{fill:var(--pos)}.ttn{fill:var(--neg)}
+.tower{fill:var(--mut)}
+.jn{fill:var(--fg)}
+.fp{fill:none;stroke:none}
+.dots circle{stroke:var(--panel);stroke-width:1.3}
+.dots.lv circle{fill:var(--lv)}.dots.hv circle{fill:var(--hv)}.dots.sg circle{fill:var(--sig)}
+.ins{fill:var(--panel);stroke:var(--mut);stroke-width:1.5}.metal{fill:var(--mut)}
+.elc{fill:none;stroke:var(--mut);stroke-width:2.4}
+.spk{fill:none;stroke:var(--spark);stroke-width:3;stroke-linejoin:round;opacity:0}
+.glow{fill:var(--spark);opacity:0}
+.gs{fill:none;stroke:var(--gd);stroke-width:2.4}
+.pad{fill:var(--mut)}.blk{fill:var(--core);stroke:var(--mut)}
+.cam{fill:var(--core);stroke:var(--mut);stroke-width:1.5}
+.plate{fill:none;stroke:var(--fg);stroke-width:3.5}
+.chg{font-weight:800;font-size:15px}
+.elec{fill:var(--mut)}
+.rotor{stroke:var(--lv);stroke-width:7;stroke-linecap:round}
+.scr{fill:var(--panel);stroke:var(--fg);stroke-width:2}.scr.on{fill:var(--gd)}
+.dio{fill:var(--panel);stroke:var(--fg);stroke-width:2}.dio.x{stroke:var(--pos);fill:color-mix(in srgb,var(--pos) 20%,var(--panel))}
+.tr{fill:none;stroke:var(--fg);stroke-width:2}
+.tglow{fill:var(--gd);opacity:0}
+.mag{fill:var(--mut)}
+.sens{fill:var(--core);stroke:var(--mut);stroke-width:1.5}.sens.on{fill:var(--gd);stroke:var(--gd)}
+.beam{stroke:var(--spark);stroke-width:4;opacity:0}
+.fw{fill:var(--coil);stroke:var(--mut);stroke-width:2}
+.stub{stroke:var(--core);stroke-width:9;stroke-linecap:round}
+.an{font-size:13.5px;font-weight:700}
+.an.gd2{fill:var(--gd);opacity:0}.an.lv{fill:var(--lv)}.an.hv{fill:var(--hv)}.an.sg{fill:var(--sig)}.an.rd{fill:var(--pos)}.an.fd{fill:var(--fld)}
+.cap{font-size:14px;line-height:1.45;color:var(--fg);background:color-mix(in srgb,var(--hl) 85%,transparent);border:1px solid var(--line);border-radius:10px;padding:7px 11px;height:100%;overflow:hidden}
+.cap b{display:block;font-size:16px}
+.emfA{fill:none;stroke:var(--sig);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.emfT{font-size:12.5px;font-weight:700;fill:var(--sig)}
+.osc.on{fill:color-mix(in srgb,var(--lv) 18%,var(--panel))}
+/* chart */
+.band{opacity:.55}.bl{font-size:13px;fill:var(--mut);font-weight:700}
+.ax{stroke:var(--line);stroke-width:1}
+.cur{stroke:var(--fg);stroke-width:1.5;stroke-dasharray:4 3}
+.tdc{stroke:var(--pos);stroke-width:1.5;stroke-dasharray:6 4}
+</style></head>
+<body>
+<p style="margin:0 auto;max-width:1100px;padding:10px 16px 0;font-size:14px"><a href="../../" style="color:inherit;opacity:.75;text-decoration:none">← 汽車教學動畫總站</a></p>
+<main>
+<h1>點火系統互動教學動畫</h1>
+<p class="sub">依《引擎原理》第 6 章：6-2 接點式、6-3 電子式、6-4 磁電機、電容放電式（AC-CDI／DC-CDI）點火系統</p>
+<div class="tabs" id="tabs"></div>
+<div class="row">
+ <button id="bp">⏸ 暫停</button><button id="bprev">◀ 上一步</button><button id="bnext">下一步 ▶</button>
+ <div class="phb" id="phb"></div>
+</div>
+<div class="row">
+ <label>速度 <input type="range" id="spd" min="3" max="60" value="14"></label>
+ <label><input type="checkbox" id="slow" checked> 跳火瞬間慢動作</label>
+ <label>週期位置 <input type="range" id="pos" min="0" max="1000" value="0" style="width:180px"></label>
+ <span id="opt" class="row" style="margin:0"></span>
+</div>
+<div class="cards" id="cards"></div>
+<div class="panel">
+ <div class="leg">
+  <span><i class="dt" style="background:var(--lv)"></i>低壓（一次）電流方向 ＋→－</span>
+  <span><i class="dt" style="background:var(--hv)"></i>高壓（二次）電流</span>
+  <span><i class="dt" style="background:var(--sig)"></i>信號／觸發脈衝</span>
+  <span><i class="sw" style="background:var(--fld)"></i>磁力線（N 出 → S 入）</span>
+  <span><i class="sw" style="background:var(--gd)"></i>搭鐵（車身）</span>
+  <span><b style="color:var(--pos)">N</b>／<b style="color:var(--neg)">S</b> 鐵芯磁極</span>
+ </div>
+ <div class="svw"><svg id="sv" viewBox="0 0 1000 572"></svg></div>
+</div>
+<div class="panel" style="margin-top:10px">
+ <div class="leg" id="cleg"></div>
+ <div class="svw"><svg id="ch" viewBox="0 0 1000 200"></svg></div>
+</div>
+<div class="grid2">
+ <div class="panel box"><h2 id="pt"></h2><p id="pd"></p><ul id="pl"></ul></div>
+ <div class="panel box"><h3>課本重點</h3><ul id="facts"></ul><p class="note" id="nt"></p></div>
+</div>
+<p class="note">操作：<kbd>空白鍵</kbd> 播放／暫停，<kbd>←</kbd><kbd>→</kbd> 上一步／下一步；暫停時電流小點仍會流動，方便說明方向。點波形圖可跳到該時刻。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ex=Math.exp, PI=Math.PI;
+let sysK='pt',S,t=0,cyc=0,play=true,rpm=2000,pick='mag',run=true,kill=false,mgt='lv',det=false,last=0,CO={};
+const fr=()=>(rpm-600)/5400;
+/* ---------- svg helpers ---------- */
+let FQ=[];
+const W=(d,c='lv',id='')=>`<path ${id?`id="${id}" `:''}class="wr ${c}" d="${d}"/>`;
+const TX=(x,y,s,a='middle',c='lb',id='')=>`<text ${id?`id="${id}" `:''}x="${x}" y="${y}" text-anchor="${a}" class="${c}">${s}</text>`;
+const GND=(x,y)=>`<path class="gs" d="M${x-11} ${y}H${x+11}M${x-7} ${y+5}H${x+7}M${x-3} ${y+10}H${x+3}"/>`;
+const JN=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" class="jn"/>`;
+const FLOW=(id,d,c)=>{FQ.push(`<path id="${id}" class="fp" d="${d}"/><g id="${id}_d" class="dots ${c}"></g>`);return ''};
+const ANN=(x,y,a,g=23)=>['aB','aI','aV1','aV2','aSp'].map((id,k)=>TX(x,y+k*g,'',a,'an','' +id)).join('');
+const HRT=(l1,l2)=>TX(995,474,l1,'end','an gd2','hrT1')+TX(995,494,l2,'end','an gd2','hrT2');
+const winding=(x,y1,y2,n,left)=>{const h=(y2-y1)/n;let d=`M${x} ${y1}`;for(let i=0;i<n;i++)d+=`a${h/2} ${h/2} 0 0 ${left?0:1} 0 ${h}`;return d};
+const BAT=(x,y)=>`<rect x="${x-36}" y="${y}" width="72" height="95" rx="8" class="bx"/>
+<path class="wr nt" style="stroke-width:3" d="M${x-20} ${y+28}H${x+20}M${x-10} ${y+38}H${x+10}M${x-20} ${y+54}H${x+20}M${x-10} ${y+64}H${x+10}"/>
+<circle cx="${x}" cy="${y}" r="10" class="term pos"/><text x="${x}" y="${y+6}" class="tt ttp">+</text>
+<circle cx="${x}" cy="${y+95}" r="10" class="term neg"/><text x="${x}" y="${y+101}" class="tt ttn">−</text>
+${TX(x+46,y+42,'電瓶','start','lb ttl')}${TX(x+46,y+62,'DC 12 V','start','sm')}`;
+const SWI=(x1,x2,y,lab)=>`<circle cx="${x1}" cy="${y}" r="4" class="jn"/><circle cx="${x2}" cy="${y}" r="4" class="jn"/><path class="wr lv" d="M${x1} ${y}L${x2-3} ${y-4}"/>${TX((x1+x2)/2,y+24,lab,'middle','sm')}`;
+const RES=(x1,y)=>`<path class="wr lv" d="M${x1} ${y}l5 -9l10 18l10 -18l10 18l10 -18l10 18l10 -18l10 18l5 -9"/>`;
+const DIO=(x,y,id)=>`<path id="${id}" class="dio" d="M${x} ${y-10}L${x} ${y+10}L${x+20} ${y}Z"/><path class="tr" style="stroke-width:3" d="M${x+20} ${y-10}V${y+10}"/>`;
+const CAPV=(x,y,id)=>`<path class="plate" d="M${x-16} ${y}H${x+16}M${x-16} ${y+9}H${x+16}"/><text id="${id}p" x="${x+24}" y="${y+1}" class="chg ttp" style="opacity:0">+</text><text id="${id}n" x="${x+24}" y="${y+21}" class="chg ttn" style="opacity:0">−</text>`;
+const CAPH=(x,y,id)=>`<path class="plate" d="M${x} ${y-18}V${y+18}M${x+10} ${y-18}V${y+18}"/><text id="${id}p" x="${x-12}" y="${y-22}" class="chg ttp" style="opacity:0">+</text><text id="${id}n" x="${x+18}" y="${y-22}" class="chg ttn" style="opacity:0">−</text>`;
+const PLUG=(x,y,id)=>`<rect x="${x-7}" y="${y-28}" width="14" height="20" rx="3" class="ins"/><rect x="${x-10}" y="${y-8}" width="20" height="10" rx="2" class="metal"/>
+<circle id="${id}g" cx="${x+1}" cy="${y+15}" r="13" class="glow"/>
+<path class="elc" d="M${x} ${y+2}V${y+11}M${x+8} ${y+2}V${y+19}H${x+2}"/>
+<path id="${id}s" class="spk" d="M${x} ${y+11}l4 2-6 2 4 3"/>
+<path class="gs" d="M${x+10} ${y-3}H${x+20}V${y+8}"/>${GND(x+20,y+8)}`;
+function coilGeo(x0,y0){CO={title:'',x0,y0,T:x0+35,P:x0+70,S:x0+160,tw:x0+180,cx:x0+115,yt:y0+40,yb:y0+210}}
+function COIL(){const {x0,y0,T,P,S,tw,cx,yt,yb}=CO;
+ return `<rect x="${x0}" y="${y0}" width="230" height="250" rx="14" class="cbx"/>
+ ${TX(x0+100,y0-9,CO.title||'點火線圈','middle','lb ttl')}
+ <g id="fld"></g>
+ <path id="emf" class="emfA" d=""/><text id="emfT" class="emfT" text-anchor="middle" transform="translate(${x0+20} ${(yt+yb)/2}) rotate(-90)"></text>
+ <rect id="core" x="${cx-15}" y="${yt}" width="30" height="${yb-yt}" rx="3" class="core"/>
+ <path id="cfa" class="cfa" d=""/>
+ ${TX(cx,(yt+yb)/2+4,'鐵芯','middle','sm')}
+ ${W(`M${T} ${y0}V${y0+28}H${P}V${yt}`)}<path class="wind lv" d="${winding(P,yt,yb,7,false)}"/>${W(`M${P} ${yb}V${y0+225}H${T}V${y0+250}`)}
+ ${W(`M${tw} ${y0}V${y0+28}H${S}V${yt}`,'hv')}<path class="wind hv" d="${winding(S,yt,yb,17,true)}"/>${W(`M${S} ${yb}V${y0+236}H${T}`,'hv')}${JN(T,y0+236)}
+ ${TX(P,y0+20,'低壓線圈','middle','sm')}${TX(S-6,y0+20,'高壓線圈','middle','sm')}
+ <text id="pTop" x="${cx}" y="${yt+19}" class="pole"></text><text id="pBot" x="${cx}" y="${yb-7}" class="pole"></text>
+ <circle id="tP" cx="${T}" cy="${y0}" r="12" class="term pos"/><text id="tPt" x="${T}" y="${y0+6}" class="tt ttp">+</text>
+ <circle id="tN" cx="${T}" cy="${y0+250}" r="12" class="term neg"/><text id="tNt" x="${T}" y="${y0+256}" class="tt ttn">−</text>
+ <rect x="${tw-8}" y="${y0-26}" width="16" height="26" rx="3" class="tower"/><text id="hvL" x="${T+16}" y="${y0+270}" class="an" style="opacity:0;fill:var(--mut);font-size:12.5px">高壓線圈此端 ≈ 0 V</text><text id="hvP" x="${tw+13}" y="${y0-8}" class="tt ttn" style="opacity:0">−</text>
+`}
+function fld(B){const {cx,yt,yb}=CO,a=Math.abs(B),up=B>=0;let h='';
+ if(a>.015)[40,64,90].forEach((w0,k)=>{const o=cl(a*3-k,0,1)*.9;if(o<.02)return;const w=w0*(.4+.6*a),e=26+30*a;
+  for(const z of[-1,1]){const X=cx+z*1.4*w,ax=cx+z*1.05*w,ay=(yt+yb)/2,s=up?1:-1;
+   h+=`<path class="fl" style="opacity:${o}" d="M${cx} ${yt-2}C${X} ${yt-e},${X} ${yb+e},${cx} ${yb+2}"/><path class="far" style="opacity:${o}" d="M${ax-6} ${ay-6*s}L${ax+6} ${ay-6*s}L${ax} ${ay+7*s}Z"/>`}});
+ $('fld').innerHTML=h;
+ const my=(yt+yb)/2,ay=my-42,q=up?1:-1;$('cfa').setAttribute('d',a>.015?`M${cx-7} ${ay+8*q}L${cx+7} ${ay+8*q}L${cx} ${ay-10*q}Z`:'');
+ $('cfa').style.opacity=cl(a*2,0,1);
+ const o=cl(a*2.5,0,1),pt=$('pTop'),pb=$('pBot');
+ pt.textContent=up?'N':'S';pb.textContent=up?'S':'N';pt.style.fill=up?'var(--pos)':'var(--neg)';pb.style.fill=up?'var(--neg)':'var(--pos)';pt.style.opacity=pb.style.opacity=o;
+ $('core').style.fill=`color-mix(in srgb,var(--fld) ${Math.round(a*45)}%,var(--core))`}
+function termPol(p){// p: 1 top +, -1 top −, 0 neutral
+ const a=$('tP'),b=$('tN'),at=$('tPt'),bt=$('tNt');
+ const set=(c,tx,k)=>{c.setAttribute('class','term '+(k>0?'pos':k<0?'neg':'nu'));tx.textContent=k>0?'+':k<0?'−':'';tx.setAttribute('class','tt '+(k>0?'ttp':'ttn'))};
+ set(a,at,p);set(b,bt,-p)}
+/* distributor with 4 plugs, CCW rotor, firing order 1-3-4-2 */
+const DC=[850,280],CYL=[1,3,4,2];
+function DIST(){const [cx,cy]=DC;let s=`<circle cx="${cx}" cy="${cy}" r="58" class="bx"/>`+W(`M${cx} 222V${cy}`,'hv');
+ for(let j=0;j<4;j++){const g=(45+90*j)*PI/180,ex_=cx+50*Math.cos(g),ey=cy-50*Math.sin(g),px=cx+118*Math.cos(g),py=cy-118*Math.sin(g);
+  s+=W(`M${ex_} ${ey}L${px} ${py-28}`,'hv')+`<circle cx="${ex_}" cy="${ey}" r="5.5" class="elec"/>`+PLUG(px,py,'pg'+j)+TX(px+(Math.cos(g)>0?16:-16),py-34,CYL[j]+' 缸',Math.cos(g)>0?'start':'end','lb ttl');
+  FLOW('hl'+j,`M${cx} ${cy}L${ex_} ${ey}L${px} ${py-28}V${py+11}`,'hv')}
+ return s+`<g id="rot"><path class="rotor" d="M${cx} ${cy}H${cx+42}"/></g><circle cx="${cx}" cy="${cy}" r="7" class="jn"/>`+TX(cx,cy+92,'分電盤','middle','lb ttl')+TX(cx,cy+110,'分火頭 ↺ 逆時鐘','middle','sm')}
+function rotorAt(spark){const ang=45+90*(cyc+t-spark);$('rot').setAttribute('transform',`rotate(${-ang} ${DC[0]} ${DC[1]})`)}
+const camPath1=(cx,cy)=>{let d='';for(let k=0;k<=72;k++){const a=k*5*PI/180,r=17+7*cl(Math.cos(a)*2.2,0,1);d+=(k?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy-r*Math.sin(a)).toFixed(1)}return d+'Z'};
+const camPath=(cx,cy)=>{let d='';for(let k=0;k<=72;k++){const a=k*5*PI/180,r=17+7*Math.pow(Math.max(0,Math.cos(4*a)),2);d+=(k?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+' '+(cy-r*Math.sin(a)).toFixed(1)}return d+'Z'};
+/* pickup (signal generator) drawings */
+function PICK(type,cx,cy){let r='',s='';
+ if(type=='mag'){let d='';for(let k=0;k<=72;k++){const a=k*5*PI/180,R=14+15*Math.pow(Math.max(0,Math.cos(4*a)),6);d+=(k?'L':'M')+(cx+R*Math.cos(a)).toFixed(1)+' '+(cy-R*Math.sin(a)).toFixed(1)}
+  r=`<path d="${d}Z" class="cam"/>`;s=`<rect x="${cx+32}" y="${cy-12}" width="28" height="24" rx="3" class="mag"/><path id="sens" class="sens" d="M${cx+36} ${cy-16}h20v32h-20z" style="fill:none;stroke-width:3"/><path class="wind lv" style="stroke-width:2.5" d="M${cx+38} ${cy-14}V${cy+14}M${cx+44} ${cy-14}V${cy+14}M${cx+50} ${cy-14}V${cy+14}"/>`+TX(cx+46,cy-22,'磁鐵＋磁波線圈','middle','sm')}
+ else if(type=='hall'){let v='';for(let k=0;k<4;k++){const a1=(k*90-22.5)*PI/180,a2=(k*90+22.5)*PI/180,P=(R,a)=>`${(cx+R*Math.cos(a)).toFixed(1)} ${(cy-R*Math.sin(a)).toFixed(1)}`;
+   v+=`M${P(23,a1)}L${P(31,a1)}A31 31 0 0 0 ${P(31,a2)}L${P(23,a2)}A23 23 0 0 1 ${P(23,a1)}Z`}
+  r=`<circle cx="${cx}" cy="${cy}" r="12" class="cam"/><path d="${v}" class="cam"/>`;s=`<rect id="sens" x="${cx+15}" y="${cy-8}" width="6" height="16" class="sens"/><rect x="${cx+35}" y="${cy-10}" width="10" height="20" class="mag"/>`+TX(cx+18,cy+44,'霍爾電塊','middle','sm')+TX(cx+40,cy-18,'磁鐵','middle','sm')}
+ else{let d='';for(let k=0;k<=144;k++){const a=k*2.5*PI/180,m=((k*2.5)%90+90)%90,R=(m<22.5||m>67.5)?20:31;}
+  const P=(R,a)=>`${(cx+R*Math.cos(a)).toFixed(1)} ${(cy-R*Math.sin(a)).toFixed(1)}`;
+  for(let k=0;k<4;k++){const a0=(k*90+22.5)*PI/180,a1=(k*90+67.5)*PI/180,a2=(k*90+112.5)*PI/180;d+=(k?'L':'M')+P(31,a0)+`A31 31 0 0 0 ${P(31,a1)}L${P(20,a1)}A20 20 0 0 0 ${P(20,a2)}L${P(31,a2)}`}
+  r=`<path d="${d}Z" class="cam"/>`;s=`<line id="beam" class="beam" x1="${cx+26}" y1="${cy-16}" x2="${cx+26}" y2="${cy+16}"/><circle cx="${cx+26}" cy="${cy-20}" r="5" fill="#e5484d"/><circle id="sens" cx="${cx+26}" cy="${cy+20}" r="5" class="sens"/>`+TX(cx+36,cy-18,'發光二極體','start','sm')+TX(cx+36,cy+25,'光電晶體','start','sm')}
+ return `<g id="pr">${r}<circle cx="${cx}" cy="${cy}" r="3" class="jn"/></g>`+s}
+const PICKC={mag:-55.8,hall:-78.3,opt:-33.3};
+/* ---------- common value formatting ---------- */
+const kv=v=>{const a=Math.abs(v);return a<.05?'0 V':a<1?Math.round(a*1000)+' V':a.toFixed(1)+' kV'};
+const v2shape=(dt,pk,burn)=>dt<0?0:dt<.012?pk:dt<burn?pk*.06:pk*.06*ex(-(dt-burn)/.008)*Math.cos(2*PI*(dt-burn)/.012);
+/* ================= SYSTEMS ================= */
+const SYS={};
+SYS.pt={name:'接點式',
+ phases:()=>[
+ {b:[[0,.62]],rep:.32,t:'① 白金閉合：低壓線圈充磁',s:'電瓶(＋)→點火開關→外電阻→點火線圈(＋)→低壓線圈→(－)→白金→搭鐵→電瓶(－)；電流逐漸上升，鐵芯產生磁場（上 N 下 S）。',
+  d:'點火開關 ON、白金閉合時，低壓電流由電瓶(＋)經點火開關、外電阻進入點火線圈「＋」端，流過低壓線圈由「－」端流出，再經白金搭鐵回到電瓶(－)。因自感應作用，一次電流無法立刻上升，會逐漸上升到飽和，此時磁場最強，電能轉成磁能儲存（充磁時期）。閉合瞬間高壓線圈雖有互感應，但磁場變化慢，只有約 12V×100＝1200V，不能使火星塞跳火。'},
+ {b:[[.62,.74]],rep:.622,fast:1,t:'② 白金張開瞬間：磁場崩潰 → 跳火',s:'一次電流驟停、磁場迅速消失；低壓線圈自感應約 250V（由電容器吸收），高壓線圈互感應約 25 kV，火星塞跳火。',
+  d:'凸輪凸角頂開白金，一次電流驟然停止，磁場迅速消失。低壓線圈產生約 250～300V 自感應電壓，由與白金並聯的電容器吸收，避免白金跳火燒壞，並使磁場消失得更快。高壓線圈因此感應約 250V×100＝25 kV 的高壓電，經中央高壓線、分火頭送到已壓縮汽缸的火星塞跳火。'},
+ {b:[[.74,1]],rep:.87,t:'③ 白金保持張開：磁場已消失',s:'沒有一次電流、沒有磁場；分火頭（逆時鐘）轉向下一缸，等白金再閉合。',
+  d:'白金保持張開，低壓電路斷路，點火線圈內沒有電流也沒有磁場。凸輪與分火頭繼續轉動（逆時鐘），轉到凸角間隙時白金再閉合，開始下一缸的充磁。白金閉合期間凸輪轉過的角度稱為白金閉角（本動畫約 56°）。'}],
+ draw(){coilGeo(470,170);const {T,P,S,tw,y0}=CO;
+  let s=BAT(90,375)+W('M90 375V110H150')+SWI(150,200,110,'點火開關 ON')+W('M200 110H270')+RES(270,110)+TX(310,134,'外電阻','middle','sm')+W(`M350 110H${T}V${y0}`)+COIL()
+  +W(`M${T} 420V470H440`)+`<g id="arm">${W('M440 470L352 470','nt')}<rect x="344" y="465" width="9" height="10" class="pad"/><rect x="389" y="470" width="13" height="8" rx="2" class="blk"/></g>`+JN(440,470)
+  +`<rect x="337" y="465" width="9" height="10" class="pad"/>`+W('M337 470H330V548','gd')
+  +`<g id="cam"><path d="${camPath(395,505)}" class="cam"/></g>`+JN(395,505)
+  +W('M470 470V494')+CAPV(470,494,'cP')+W('M470 503V548','gd')+JN(470,470)
+  +W('M90 470V548H470','gd')+TX(210,542,'搭鐵（車身）','middle','sm')
+  +TX(395,452,'白金接點','middle','lb')+TX(366,520,'凸輪','end','sm')+TX(497,525,'電容器','start','sm')
+  +W(`M${tw} 144V100H850V222`,'hv')+DIST()+ANN(460,232,'end');
+  FLOW('pA',`M90 375V110H${T}V${y0+28}H${P}V${y0+225}H${T}V420`,'lv');FLOW('pB',`M${T} 420V470H440L352 470H330V548H90V470`,'lv');FLOW('pC',`M${T} 420V470H470V494`,'lv');
+  FLOW('sec',`M${T} ${y0+236}H${S}V${y0+28}H${tw}V144V100H850V280`,'hv');FLOW('hr',`M${T} ${y0+236}V470H470V548`,'hv');return s+HRT('高壓迴路：火星塞側電極 → 引擎本體搭鐵','→ 電容器 → 線圈「－」端 → 高壓線圈');},
+ state(t){const tc=.62,tau=.13,I0=1-ex(-tc/tau),c=t<tc,dt=t-tc;
+  const i=c?1-ex(-t/tau):I0*ex(-dt/.006);
+  const v1=c?0:250*ex(-dt/.02)*Math.cos(2*PI*dt/.025);
+  const v2=c?-1.2*ex(-t/.02):v2shape(dt,25,.06);
+  const spk=!c&&dt<.06?1-dt/.06:0;
+  return{c,i,B:i,v1,v2,spk,pol:1,emfV:c?12*(1-i):Math.abs(v1),fl:{pA:c?i:(dt<.03?i+.4:0),pB:c?i:0,pC:!c&&dt<.035?1-dt/.035:0,sec:spk?1:0,hr:spk?1:0},
+   ann:{aI:i>.03?`一次電流 ${(i*4).toFixed(1)} A ↓`:'',aV1:'',aV2:c&&t<.05?'互感應 ≈1.2 kV（不能跳火）':spk?`高壓線圈互感應 ${kv(v2)}`:'',aSp:spk?'⚡ 跳火（中心電極為 −）':''},
+   cards:[['白金接點',c?'閉合':'張開',c?'gd':'pos'],['一次電流',(i*4).toFixed(1)+' A','lv'],['磁場強度',Math.round(i*100)+' %','fld'],['一次自感應電壓',Math.abs(v1)>5?Math.round(Math.abs(v1))+' V':'—','sig'],['二次（高壓）電壓',kv(v2),'hv'],['白金閉角','約 56°','']]}},
+ apply(s){rotorAt(.62);$('cam').setAttribute('transform',`rotate(${-(17.1+90*(cyc+t))} 395 505)`);$('arm').setAttribute('transform',`rotate(${s.c?0:5} 440 470)`);
+  const o=s.fl.pC>0?1:0;$('cPp').style.opacity=$('cPn').style.opacity=o;sparkJ(s.spk,(cyc%4))},
+ series:[['一次電流','--lv',s=>s.i],['一次自感應電壓','--sig',s=>s.v1/300],['二次電壓','--hv',s=>s.v2/25]],
+ facts:['組成：電瓶、點火開關、點火線圈、分電盤（白金、凸輪、電容器、分火頭）、高壓線、火星塞；分為低壓電路與高壓電路。','點火線圈：低壓線圈電阻約 0.5～1.5 Ω，兩端為「＋」「－」接頭；高壓線圈一端接中央線頭、另一端接低壓線圈「－」線頭；匝數比約 100～200：1。','閉合時互感應約 12V×100＝1200V，不能跳火；張開瞬間自感應約 250～300V，互感應約 250V×100＝25 kV。','電容器與白金並聯（約 0.18～0.26 µF）：吸收自感應電壓保護白金，使磁場迅速消失、增強高壓。','外電阻約 0.5～1.5 Ω（正溫度係數）：低速時電阻變大防線圈發燙；起動時不經外電阻。','白金閉角＝充磁時期；太小充磁不足、高壓減弱，太大線圈發燙。','高壓電極性：火星塞中心電極應為負（負極性跳火）；若為正極性，跳火電壓會升高（課本「影響跳火電壓之因素」）。'],
+ note:'磁極依右手定則示意：電流由「＋」端往下流過低壓線圈時，鐵芯上端為 N 極；實際 N／S 位置取決於線圈繞向。'};
+SYS.el={name:'電子式',
+ phases(){const ts=.40-.28*fr(),txt={mag:['正時轉子凸角靠近磁鐵，磁波線圈產生正電位','凸角正對磁鐵且將離開，信號轉為負電位'],hall:['遮斷器隔片離開，磁力線通過霍爾電塊，輸出電壓','隔片進入間隙擋住磁力線，霍爾電塊輸出為零'],opt:['光束遮斷器缺口對準，光線照到光電晶體，輸出電壓','光線被遮斷，光電晶體沒有輸出']}[pick];
+  return[
+  {b:[[.74,1],[0,ts]],rep:.86,t:'① 電晶體 OFF：無一次電流',s:'信號為負（或低），點火器電晶體 OFF；IC 依轉速控制閉角度，低速時延後導通以防線圈發燙。',
+   d:'信號產生器輸出負電位（霍爾式、光電式為低電位）時，IC 點火器讓功率電晶體 OFF，低壓電路斷路。IC 點火器能依轉速調節閉角度：低速時閉角度小（延後導通，防止點火線圈發燙），高速時閉角度大（提早導通，確保充磁足夠）。點火開關 ON、引擎未運轉時，電晶體也保持 OFF。'},
+  {b:[[ts,.62]],rep:(ts+.62)/2,t:'② '+txt[0].split('，')[0]+' → 電晶體 ON → 充磁',s:'電瓶(＋)→點火開關→線圈(＋)→低壓線圈→(－)→電晶體 C→E→搭鐵；鐵芯上 N 下 S。',
+   d:txt[0]+'，使點火器電晶體 ON（導通），低壓電流由電瓶(＋)經點火開關、點火線圈「＋」端、低壓線圈、「－」端，再經電晶體集極 C→射極 E 搭鐵，低壓線圈進行充磁，鐵芯產生磁場。'},
+  {b:[[.62,.74]],rep:.622,fast:1,t:'③ 信號轉負 → 電晶體 OFF → 跳火',s:'一次電流被切斷、磁場迅速消失，高壓線圈立即感應高壓電，火星塞跳火。',
+   d:txt[1]+'，使電晶體不動作（OFF），低壓電流被切斷，磁場迅速消失，高壓線圈立即產生高壓電，經分火頭送到火星塞跳火。電子式點火線圈匝數比約 1：200～400，能供電壓比接點式高。'}]},
+ draw(){coilGeo(470,170);const {T,P,S,tw,y0}=CO;
+  let s=BAT(90,375)+W('M90 375V110H150')+SWI(150,200,110,'點火開關 ON')+W(`M200 110H${T}V${y0}`)+COIL()
+  +W(`M${T} 420V463H455`)+`<rect x="330" y="436" width="125" height="94" rx="10" class="bx"/><circle id="tg" cx="402" cy="486" r="27" class="tglow"/>`
+  +W('M455 463H412L394 478','lv')+`<path class="tr" style="stroke-width:3.5" d="M394 470V502"/>`+W('M394 494L412 509V548','gd')+`<path class="jn" d="M412 509l-10 -2 5 -6z"/>`
+  +W('M394 486H365V530','sg')+TX(420,472,'C','start','sm')+TX(420,512,'E','start','sm')+TX(380,481,'B','end','sm')
+  +TX(322,474,'點火器','end','lb ttl')+TX(322,494,'（IC＋電晶體）','end','sm')
+  +W('M90 470V548H412','gd')+TX(210,542,'搭鐵（車身）','middle','sm')
+  +`<rect x="560" y="438" width="215" height="108" rx="10" class="dash"/>`+TX(667,456,'信號產生器（分電盤內，與分火頭同軸）','middle','sm')
+  +PICK(pick,615,500)+W('M676 500H760V562H365V530','sg')
+  +W(`M${tw} 144V100H850V222`,'hv')+DIST()+ANN(460,232,'end');
+  FLOW('pA',`M90 375V110H${T}V${y0+28}H${P}V${y0+225}H${T}V420`,'lv');FLOW('pB',`M${T} 420V463H412L394 478V494L412 509V548H90V470`,'lv');
+  FLOW('sg','M676 500H760V562H365V486H394','sg');FLOW('sec',`M${T} ${y0+236}H${S}V${y0+28}H${tw}V144V100H850V280`,'hv');return s+HRT('高壓迴路：火星塞側電極 → 引擎本體搭鐵','→ 電瓶、低壓電路 → 線圈「－」端');},
+ state(t){const f=fr(),ts=.40-.28*f,tc=.62,tau=.03+.27*f,dt=t-tc;
+  const sig=pick=='mag'?(.25+.75*f)*Math.sin(2*PI*(t-.12)):(t>=.12&&t<.62?1:0);
+  const on=t>=ts&&t<tc,Ion=1-ex(-(tc-ts)/tau);
+  const i=on?1-ex(-(t-ts)/tau):t>=tc?Ion*ex(-dt/.006):0;
+  const v2=on?-2.4*Ion*ex(-(t-ts)/.02):v2shape(dt,30*Ion,.06),spk=t>=tc&&dt<.06?1-dt/.06:0;
+  const sigTxt=pick=='mag'?(sig>.03?'正電位 ＋':sig<-.03?'負電位 －':'0'):(sig?'高（有輸出）':'低（0 V）');
+  return{on,i,B:i,sig,v2,spk,pol:1,emfV:on?12*ex(-(t-ts)/tau):t>=tc?300*ex(-dt/.02):0,fl:{pA:on?i:(t>=tc&&dt<.02?i+.3:0),pB:on?i:0,sg:Math.abs(sig)>.04?sig:0,sec:spk?1:0},
+   ann:{aI:i>.03?`一次電流 ${(i*6).toFixed(1)} A ↓`:'',aV1:'',aV2:spk?`高壓線圈互感應 ${kv(v2)}`:'',aSp:spk?'⚡ 跳火（中心電極為 −）':''},
+   cards:[['信號',sigTxt,'sig'],['電晶體',on?'ON（導通）':'OFF',on?'gd':'pos'],['一次電流',(i*6).toFixed(1)+' A','lv'],['磁場強度',Math.round(i*100)+' %','fld'],['二次（高壓）電壓',kv(v2),'hv'],['閉角度（IC 控制）','約 '+Math.round((tc-ts)*90)+'°','']]}},
+ apply(s){rotorAt(.62);$('pr').setAttribute('transform',`rotate(${-(PICKC[pick]+90*(cyc+t))} 615 500)`);
+  const hi=pick=='mag'?s.sig>.04:s.sig>0;$('sens').classList.toggle('on',hi);if($('beam'))$('beam').style.opacity=hi?.9:0;
+  $('tg').style.opacity=s.on?.28:0;sparkJ(s.spk,cyc%4)},
+ series:[['信號電壓','--sig',s=>s.sig],['一次電流','--lv',s=>s.i],['二次電壓','--hv',s=>s.v2/30]],
+ facts:['以信號產生器＋點火器（電晶體）取代白金接點，控制低壓電流的通路與斷路，無機械磨損。','點火線圈構造與接點式相同，但匝數比較大（約 1：200～400），能供電壓較高，兩者不能交換使用。','磁波線圈式：凸角靠近磁鐵產生正電位、離開產生負電位；轉速愈快，輸出電壓與頻率都愈高。','霍爾式、光電式：輸出數位方波，轉速愈快頻率愈高、週期愈短，但電壓與轉速無關。','IC 點火器閉角度控制與轉速成正比：低速閉角度小防發燙，高速閉角度大確保能供電壓。'],
+ note:'拖動「引擎轉速」可觀察：磁波線圈信號變大，IC 讓電晶體提早導通（閉角度變大）。磁極方向為右手定則示意。'};
+
+function MGHV(){return[
+ {b:[[.74,1],[0,.12]],rep:.9,t:'① 白金張開：低壓線圈無電流',s:'磁極轉離，白金張開，點火用發電線圈內的低壓線圈沒有電流。',
+  d:'飛輪磁極繼續旋轉，白金保持張開，低壓線圈電路斷開，沒有電流，等待下一次白金閉合。'},
+ {b:[[.12,.62]],rep:.42,t:'② 磁極轉動 → 低壓線圈感應電流（白金閉合）',s:'低壓線圈一端搭鐵、另一端經白金搭鐵；磁極轉動使低壓線圈感應電流，經白金形成迴路並逐漸增大。',
+  d:'高壓感應式磁電機內，點火用發電線圈包括低壓線圈與高壓線圈兩組，繞在同一鐵芯上，不需另外的點火線圈。飛輪磁極轉動使鐵芯磁通改變，低壓線圈感應電壓；白金閉合時，低壓線圈經白金搭鐵形成迴路，低壓電流逐漸增大。'},
+ {b:[[.62,.74]],rep:.622,fast:1,t:'③ 白金張開 → 高壓線圈感應高壓 → 跳火',s:'低壓電流最大時白金張開，磁場迅速變化，同一鐵芯上的高壓線圈感應高壓電送到火星塞；若高壓線脫落，改由安全間隙跳火。',
+  d:'低壓電流最大時凸輪頂開白金，電流被切斷，鐵芯磁通迅速變化，繞在同一鐵芯上的高壓線圈感應高壓電，經高壓線送到火星塞跳火。系統設有安全間隙，比火星塞間隙略大 0.2～0.4 mm；當高壓線斷路或脫落時，高壓電由安全間隙跳火構成迴路，以免線圈被高壓燒壞。'}]}
+function drawMGHV(){coilGeo(470,170);CO.title='點火用發電線圈';const {T,P,S,tw,y0}=CO;
+ let s=`<circle cx="110" cy="300" r="82" class="fw"/><g id="fw">`;
+ const arc=(a0,a1,c,l)=>{const P_=(R,a)=>`${(110+R*Math.cos(a*PI/180)).toFixed(1)} ${(300-R*Math.sin(a*PI/180)).toFixed(1)}`;return `<path d="M${P_(66,a0)}L${P_(80,a0)}A80 80 0 0 0 ${P_(80,a1)}L${P_(66,a1)}A66 66 0 0 1 ${P_(66,a0)}Z" fill="${c}"/><text x="${(110+56*Math.cos((a0+a1)/2*PI/180)).toFixed(1)}" y="${(305-56*Math.sin((a0+a1)/2*PI/180)).toFixed(1)}" text-anchor="middle" class="tt" style="font-size:14px">${l}</text>`};
+ s+=arc(-25,25,'var(--pos)','N')+arc(155,205,'var(--neg)','S')+`<circle cx="110" cy="300" r="16" class="cam"/></g>`
+ +`<path class="stub" d="M184 336L470 372"/>`+TX(390,392,'共用鐵芯（與飛輪磁極相對）','middle','sm')
+ +`<path class="stub" d="M164 362L212 400"/><path class="wind nt" style="stroke:var(--mut);stroke-width:3" d="${winding(222,385,425,3,true)}"/><circle cx="222" cy="385" r="3" class="jn"/><circle cx="222" cy="425" r="3" class="jn"/>`
+ +TX(110,405,'磁電機（飛輪與磁極）','middle','lb ttl')+TX(150,470,'照明線圈（輸出電壓供給電器負載）','middle','sm')
+ +W(`M${T} ${y0}V130H300V548`,'gd')+TX(296,150,'搭鐵','end','sm')+COIL()
+ +W(`M${T} 420V470H440`)+JN(T,470)+`<g id="arm">${W('M440 470L352 470','nt')}<rect x="344" y="465" width="9" height="10" class="pad"/><rect x="389" y="470" width="13" height="8" rx="2" class="blk"/></g>`+JN(440,470)
+ +`<rect x="337" y="465" width="9" height="10" class="pad"/>`+W('M337 470H330V548','gd')
+ +`<g id="cam"><path d="${camPath1(395,505)}" class="cam"/></g>`+JN(395,505)
+ +W('M470 470V494')+CAPV(470,494,'cP')+W('M470 503V548','gd')+JN(470,470)
+ +W(`M${T} 470H580V488`)+`<circle cx="580" cy="490" r="4" class="jn"/><circle cx="580" cy="524" r="4" class="jn"/><path id="ks" class="wr lv" d="M580 524L598 494"/>`+W('M580 524V548','gd')
+ +TX(606,512,'熄火開關','start','lb')+TX(606,530,'','start','an rd','ksT')
+ +W('M300 548H870','gd')+TX(340,566,'搭鐵（引擎本體）','start','sm')
+ +TX(395,452,'白金接點','middle','lb')+TX(366,520,'凸輪','end','sm')+TX(497,525,'電容器','start','sm')
+ +W(`M${tw} 144V100H850V${det?160:200}`,'hv')+(det?`<path class="wr hv" d="M850 178V200"/>`+TX(862,174,'高壓線脫落','start','an rd'):'')+PLUG(850,228,'pg0')+TX(836,226,'火星塞','end','lb')+W('M870 246V548','gd')
+ +W('M750 100V124','hv')+JN(750,100)+`<path class="tr" style="stroke-width:3" d="M742 122L750 132L758 122M742 148L750 138L758 148"/><circle id="sgG" cx="750" cy="135" r="13" class="glow"/><path id="sgS" class="spk" d="M750 132l4 2-6 2 3 2"/>`+W('M750 148V548','gd')
+ +TX(762,132,'安全間隙','start','lb')+TX(762,150,'比火星塞間隙','start','sm')+TX(762,166,'大 0.2～0.4mm','start','sm')
+ +ANN(460,232,'end');
+ FLOW('pA',`M300 548V130H${T}V${y0+28}H${P}V${y0+225}H${T}V420`,'lv');FLOW('pB',`M${T} 420V470H440L352 470H330V548H300`,'lv');
+ FLOW('pK',`M${T} 420V470H580V524V548H300`,'lv');FLOW('pC',`M${T} 420V470H470V494`,'lv');
+ if(det){FLOW('sec',`M${T} ${y0+236}H${S}V${y0+28}H${tw}V144V100H750V132`,'hv');FLOW('hr',`M${T} ${y0+236}V470H470V548H750V138`,'hv')}
+ else{FLOW('sec',`M${T} ${y0+236}H${S}V${y0+28}H${tw}V144V100H850V239`,'hv');FLOW('hr',`M${T} ${y0+236}V470H470V548H870V225H858V247H852`,'hv')}
+ return s}
+SYS.mg={name:'磁電機',
+ phases:()=>mgt=='hv'?MGHV():[
+ {b:[[.74,1],[0,.12]],rep:.9,t:'① 白金張開：低壓電路斷路',s:'磁電機線圈輸出負半波，白金張開，低壓線圈沒有電流、沒有磁場；飛輪繼續轉動。',
+  d:'飛輪（磁鐵）繼續旋轉，點火用發電線圈輸出交流電壓的負半波。白金保持張開，低壓電路斷路，點火線圈內沒有電流也沒有磁場，等待下一次白金閉合。'},
+ {b:[[.12,.62]],rep:.42,t:'② 磁電機感應電壓 → 白金閉合 → 低壓電流上升',s:'發電線圈→點火線圈(＋)→低壓線圈→(－)→白金→搭鐵→回發電線圈；低壓電流逐漸增加，鐵芯上 N 下 S。',
+  d:'飛輪上的磁鐵掠過點火用發電線圈，產生交流電壓，不使用電瓶，直接供給點火線圈的低壓線圈。白金閉合時，電流由發電線圈經點火線圈「＋」端、低壓線圈、「－」端，再經白金搭鐵回到發電線圈。因線圈的自感應，電流比電壓落後，會在白金張開前達到最大值；轉速愈快，磁電機感應電壓愈高。'},
+ {b:[[.62,.74]],rep:.622,fast:1,t:'③ 低壓電流最大瞬間白金張開 → 跳火',s:'凸輪頂開白金切斷低壓電流，磁場迅速消失，高壓線圈感應高壓電，火星塞跳火（電容器吸收自感應電壓）。',
+  d:'當低壓電流達最大值的瞬間，凸輪頂開白金，切斷低壓線圈電流，磁場迅速消失，高壓線圈產生高壓電供火星塞跳火。與白金並聯的電容器吸收低壓線圈的自感應電壓，保護白金並使磁場消失得更快。'}],
+ draw(){if(mgt=='hv')return drawMGHV();coilGeo(470,170);const {T,P,S,tw,y0}=CO;
+  let s=`<circle cx="110" cy="300" r="82" class="fw"/><g id="fw">`;
+  const arc=(a0,a1,c,l)=>{const P_=(R,a)=>`${(110+R*Math.cos(a*PI/180)).toFixed(1)} ${(300-R*Math.sin(a*PI/180)).toFixed(1)}`;return `<path d="M${P_(66,a0)}L${P_(80,a0)}A80 80 0 0 0 ${P_(80,a1)}L${P_(66,a1)}A66 66 0 0 1 ${P_(66,a0)}Z" fill="${c}"/><text x="${(110+56*Math.cos((a0+a1)/2*PI/180)).toFixed(1)}" y="${(305-56*Math.sin((a0+a1)/2*PI/180)).toFixed(1)}" text-anchor="middle" class="tt" style="font-size:14px">${l}</text>`};
+  s+=arc(-25,25,'var(--pos)','N')+arc(155,205,'var(--neg)','S')+`<circle cx="110" cy="300" r="16" class="cam"/></g>`;
+  s+=`<path class="stub" d="M173 247L221 211"/><path class="wind lv" d="${winding(230,175,245,5,true)}"/>`
+  +TX(110,405,'磁電機（飛輪與磁極）','middle','lb ttl')+TX(222,160,'點火用發電線圈','end','lb')
+  +W(`M230 175V110H${T}V${y0}`)+W('M230 245V262H262V548','gd')+COIL()
+  +W(`M${T} 420V470H440`)+JN(T,470)+`<g id="arm">${W('M440 470L352 470','nt')}<rect x="344" y="465" width="9" height="10" class="pad"/><rect x="389" y="470" width="13" height="8" rx="2" class="blk"/></g>`+JN(440,470)
+  +`<rect x="337" y="465" width="9" height="10" class="pad"/>`+W('M337 470H330V548','gd')
+  +`<g id="cam"><path d="${camPath1(395,505)}" class="cam"/></g>`+JN(395,505)
+  +W('M470 470V494')+CAPV(470,494,'cP')+W('M470 503V548','gd')+JN(470,470)
+  +W(`M${T} 470H580V488`)+`<circle cx="580" cy="490" r="4" class="jn"/><circle cx="580" cy="524" r="4" class="jn"/><path id="ks" class="wr lv" d="M580 524L598 494"/>`+W('M580 524V548','gd')
+  +TX(606,512,'熄火開關','start','lb')+TX(606,530,'','start','an rd','ksT')
+  +W('M262 548H870','gd')+TX(300,566,'搭鐵（引擎本體）','start','sm')
+  +TX(395,452,'白金接點','middle','lb')+TX(366,520,'凸輪','end','sm')+TX(497,525,'電容器','start','sm')
+  +W(`M${tw} 144V100H850V200`,'hv')+PLUG(850,228,'pg0')+TX(836,226,'火星塞','end','lb')+W('M870 246V548','gd')
+  +ANN(460,232,'end');
+  FLOW('pA',`M230 245V175V110H${T}V${y0+28}H${P}V${y0+225}H${T}V420`,'lv');FLOW('pB',`M${T} 420V470H440L352 470H330V548H262V262H230V245`,'lv');
+  FLOW('pK',`M${T} 420V470H580V524V548H262V262H230V245`,'lv');FLOW('pC',`M${T} 420V470H470V494`,'lv');
+  FLOW('sec',`M${T} ${y0+236}H${S}V${y0+28}H${tw}V144V100H850V239`,'hv');FLOW('hr',`M${T} ${y0+236}V470H470V548H870V225H858V247H852`,'hv');return s},
+ state(t){const f=fr(),A=.4+.6*f,tc=.62,u=(t-.12+1)%1,c=t>=.12&&t<tc,dt=t-tc;
+  const e=Math.sin(2*PI*u)*A;
+  let i,v1=0,v2,spk=0;
+  if(kill){i=A*(1-Math.cos(2*PI*u))/2;v2=.4*A*Math.sin(2*PI*u)}
+  else{i=c?A*(1-Math.cos(2*PI*u))/2:t>=tc?A*ex(-dt/.006):0;v1=c||t<tc?0:250*A*ex(-dt/.02)*Math.cos(2*PI*dt/.025);v2=c?0:v2shape(dt,25*A,.06);spk=t>=tc&&dt<.06?1-dt/.06:0}
+  const flowsOn=kill?{pA:i,pB:c?i*.5:0,pK:c?i*.5:i}:{pA:c?i:(t>=tc&&dt<.03?i+.3:0),pB:c?i:0,pC:t>=tc&&dt<.035?1-dt/.035:0};
+  return{c,i,e,B:i,v1,v2,spk,pol:mgt=='hv'?0:1,emfV:spk?Math.abs(v1):0,
+   fl:{...flowsOn,sec:spk?1:0,hr:spk?1:0},
+   ann:{aI:i>.03?`一次電流 ${Math.round(i*100)} % ↓`:'',aV1:'',aV2:spk?`高壓線圈互感應 ${kv(v2)}`:kill?'電流未被切斷 → 不跳火':'',aSp:spk?(mgt=='hv'&&det?'⚡ 由安全間隙跳火':'⚡ 跳火（中心電極為 −）'):''},
+   cards:[['磁電機輸出',e>.03?'正半波 ＋':e<-.03?'負半波 －':'0','mut'],['白金接點',c?'閉合':'張開',c?'gd':'pos'],['熄火開關',kill?'ON（低壓搭鐵）':'OFF',kill?'pos':''],['一次電流',Math.round(i*100)+' %','lv'],['磁場強度',Math.round(i*100)+' %','fld'],['二次（高壓）電壓',kill?'不跳火':kv(v2),'hv']]}},
+ apply(s){$('fw').setAttribute('transform',`rotate(${-(360*(cyc+t)-93.2)} 110 300)`);$('cam').setAttribute('transform',`rotate(${-(90+360*(cyc+t-.87))} 395 505)`);
+  $('arm').setAttribute('transform',`rotate(${s.c?0:5} 440 470)`);$('ks').setAttribute('d',kill?'M580 524V490':'M580 524L598 494');$('ksT').textContent=kill?'ON：低壓線路搭鐵':'';
+  const o=s.fl.pC>0?1:0;$('cPp').style.opacity=$('cPn').style.opacity=o;const g=mgt=='hv'&&det;sparkJ(g?0:s.spk,0);
+  if($('sgS')){$('sgS').style.opacity=g&&s.spk?1:0;$('sgG').style.opacity=g?s.spk*.55:0}},
+ series:[['磁電機輸出電壓','--mut',s=>s.e],['一次電流','--lv',s=>s.i],['二次電壓','--hv',s=>s.v2/25]],
+ facts:['磁電機點火系統利用磁電機感應的電壓直接供應點火線圈產生高壓電，不使用電瓶，其他機件與電瓶點火系統相同（圖 6-27）。','依供應電壓高低分為低壓感應式與高壓感應式兩種；可用上方按鈕切換圖 6-27／圖 6-28。','低壓感應式：磁電機內一組線圈產生交流電壓供給點火線圈的低壓線圈，低壓電流達最大值瞬間白金打開，切斷電流使高壓線圈產生高壓電。','高壓感應式：磁電機內裝低壓線圈及高壓線圈兩組；設安全間隙（比火星塞間隙大 0.2～0.4 mm），高壓線斷路或脫落時由安全間隙跳火構成迴路，以免點火線圈燒壞（圖 6-28）。','熄火方式：磁電機點火系統是將低壓線路搭鐵；電瓶點火系統是將低壓線路斷路。','與電瓶點火系統比較：電瓶電力不足時只要能搖轉引擎即可發動；低速時電瓶點火較佳、中高速時磁電機較佳；轉速愈快能供電壓愈高；構造較簡單。'],
+ note:'勾選「熄火開關 ON」可看熄火原理：低壓線路直接搭鐵，白金張開也切不斷電流，磁場不會突然消失，所以不跳火。電流落後電壓、在白金張開前達最大值，是依線圈自感應示意。'};
+SYS.ac={name:'AC-CDI',
+ phases:()=>[
+ {b:[[0,.40]],rep:.15,t:'① 主線圈正半波 → 整流 → 主電容器充電',s:'主線圈 AC 300～400V 經二極體整流，對主電容器充電（左＋右－）；充電電流也經低壓線圈搭鐵，但電流小、變化慢，不會跳火。',
+  d:'磁電機飛輪的磁鐵掠過主線圈，主線圈（匝數較多）產生 AC 約 300～400V。正半波經整流二極體，對主電容器充電至 DC 約 300～400V。主電容器與點火線圈串聯，充電電流也會流過低壓線圈搭鐵，但電流小、磁場變化慢，高壓線圈感應電壓低，不會跳火。'},
+ {b:[[.40,.76]],rep:.55,t:'② 負半波：二極體截止，電容器保持電壓',s:'主線圈負半波被二極體擋住；SCR 截止，主電容器保持 DC 300～400V 待命。',
+  d:'主線圈的負半波被整流二極體擋住（反向截止），電流無法倒流，主電容器保持 DC 約 300～400V。此時 SCR 尚未導通，等待觸發。'},
+ {b:[[.76,.80]],rep:.785,fast:1,t:'③ 副線圈觸發脈衝 → SCR 閘極 G',s:'飛輪凸塊掠過副線圈，產生觸發脈衝 → 觸發電路 → SCR 閘極 G，SCR 即將導通。',
+  d:'副線圈（匝數較少）產生觸發脈衝信號，送到觸發電路，再送到 SCR 閘極 G。閘極 G 只能使 SCR 導通，不能使它截止。轉速愈快，觸發脈衝電壓與頻率愈高，SCR 愈早被觸發，達到自動點火提前。'},
+ {b:[[.80,.90]],rep:.802,fast:1,t:'④ SCR 導通 → 電容放電 → 跳火',s:'主電容器經 SCR、搭鐵放電，電流由「－」端流入低壓線圈；線圈自感應抵抗電流增加，但 300V 推動下電流仍極快建立（下 N 上 S），高壓線圈感應高壓跳火。',
+  d:'SCR 導通，主電容器的「＋」極經 SCR 陽極 A→陰極 K 搭鐵，電流由點火線圈搭鐵端流入低壓線圈，再回到主電容器「－」極。SCR 導通瞬間，低壓線圈因自感應產生反電動勢（約等於電容器電壓）抵抗電流增加（楞次定律），所以放電電流不是瞬間跳到最大，而是很快地上升；因為推動電壓高達 300～400V（接點式充磁時只有 12V），電流與磁場在極短時間內建立，磁通變化非常快，高壓線圈才能感應出高壓電使火星塞跳火。電流到最大後開始減少時，自感應方向反轉，改為阻止電流減少。CDI 火花持續時間較短（約 200 µs）。'},
+ {b:[[.90,1]],rep:.95,t:'⑤ 放電完畢：SCR 截止',s:'電容器放電完畢，SCR 自動截止；副線圈的負脈衝不會使 SCR 導通，等待下一次充電。',
+  d:'主電容器放電完畢後電流為零，SCR 自動截止。副線圈接著產生的負脈衝不能使 SCR 導通。飛輪再轉到主線圈正半波時，主電容器重新充電，週而復始。'}],
+ draw(){coilGeo(620,170);const {T,P,S,tw,y0}=CO;
+  let s=`<circle cx="110" cy="300" r="82" class="fw"/><g id="fw">`;
+  const arc=(a0,a1,c,l)=>{const P_=(R,a)=>`${(110+R*Math.cos(a*PI/180)).toFixed(1)} ${(300-R*Math.sin(a*PI/180)).toFixed(1)}`;return `<path d="M${P_(66,a0)}L${P_(80,a0)}A80 80 0 0 0 ${P_(80,a1)}L${P_(66,a1)}A66 66 0 0 1 ${P_(66,a0)}Z" fill="${c}"/><text x="${(110+56*Math.cos((a0+a1)/2*PI/180)).toFixed(1)}" y="${(305-56*Math.sin((a0+a1)/2*PI/180)).toFixed(1)}" text-anchor="middle" class="tt" style="font-size:14px">${l}</text>`};
+  s+=arc(-25,25,'var(--pos)','N')+arc(155,205,'var(--neg)','S')+`<rect x="186" y="294" width="9" height="12" class="mag" transform="rotate(${-53.2} 110 300)"/><circle cx="110" cy="300" r="16" class="cam"/></g>`;
+  s+=`<path class="stub" d="M173 247L221 211M173 353L221 390"/>`+`<path class="wind lv" d="${winding(230,175,245,5,true)}"/><path class="wind sg" style="stroke:var(--sig);stroke-width:3.5" d="${winding(230,365,415,4,true)}"/>`
+  +TX(110,405,'磁電機（飛輪）','middle','lb ttl')+TX(222,165,'主線圈','end','lb')+TX(222,440,'副線圈','end','lb')
+  +W('M230 175V120H300')+DIO(300,120,'dio')+W('M320 120H460')+CAPH(460,120,'cP')+W(`M470 120H${T}V${y0}`)+JN(400,120)
+  +TX(310,148,'整流二極體','middle','sm')+TX(312,102,'','middle','an rd','dx')+TX(465,158,'主電容器','middle','lb')+TX(465,178,'','middle','an lv','cV')
+  +W('M400 120V215')+`<path id="scr" class="scr" d="M388 215H412L400 238Z"/><path class="tr" style="stroke-width:3" d="M388 240H412"/>`+W('M400 240V548','gd')
+  +TX(418,214,'A','start','sm')+TX(418,250,'K','start','sm')+TX(372,236,'G','end','sm')+TX(424,232,'SCR','start','lb ttl')
+  +W('M230 245V262H262V548','gd')+W('M230 365V352H285','sg')+`<rect x="285" y="330" width="75" height="46" rx="6" class="bx"/>`+TX(322,358,'觸發電路','middle','sm')+W('M360 352H375V252L389 242','sg')
+  +W('M230 415V548','gd')+W(`M230 548H${T}`,'gd')+W(`M${T} 420V548`,'gd')+TX(540,542,'搭鐵（車身）','middle','sm')
+  +`<rect x="276" y="92" width="318" height="300" rx="10" class="dash"/>`+TX(435,384,'CDI 模組','middle','sm')
+  +COIL()+W(`M${tw} 144V110H930V200`,'hv')+PLUG(930,228,'pg0')+TX(916,230,'火星塞','end','lb')+W('M950 246V548H655','gd')+ANN(612,24,'start',20);
+  FLOW('mc','M230 245V175V120H457','lv');FLOW('cr',`M473 120H${T}V${y0+28}H${P}V${y0+225}H${T}V548H262V262H230V245`,'lv');
+  FLOW('ds',`M457 120H400V548H${T}V${y0+225}H${P}V${y0+28}H${T}V120H473`,'lv');FLOW('tg','M230 415V352H375V252L389 242','sg');
+  FLOW('sec',`M${T} ${y0+236}H${S}V${y0+28}H${tw}V144V110H930V239`,'hv');FLOW('hr',`M${T} ${y0+236}V548H950V225H938V247H932`,'hv');return s},
+ state(t){const f=fr(),A=.6+.4*f,Vm=300+90*f;
+  const emf=(t>=.05&&t<.40?Math.sin(PI*(t-.05)/.35):t>=.40&&t<.75?-Math.sin(PI*(t-.40)/.35):0)*A;
+  const V=t<.05?0:t<.225?Vm*Math.sin(PI*(t-.05)/.35):t<.80?Vm:t<.90?Vm*ex(-(t-.8)/.01):0;
+  const chg=t>=.05&&t<.225?Math.cos(PI*(t-.05)/.35):0;
+  const ga=.4+.6*f,gate=t>=.76&&t<.80?Math.sin(PI*(t-.76)/.04)*ga:t>=.92&&t<.95?-Math.sin(PI*(t-.92)/.03)*ga:0;
+  const d=t-.8,dis=d>=0&&d<.1?cl((1-ex(-d/.0015))*ex(-d/.012)/.85,0,1):0;
+  const v2=d>=0?v2shape(d,35*Vm/390,.02):.6*chg,spk=d>=0&&d<.02?1-d/.02:0;
+  const B=.12*chg-dis,pol=1,adv=8+22*f;
+  return{emf,V,chg,gate,dis,v2,spk,B,pol,adv,emfV:dis>.01?V:0,scr:d>=0&&d<.1&&dis>.01,
+   fl:{mc:chg,cr:chg*.7,ds:dis,tg:Math.abs(gate)>.05?gate:0,sec:spk?1:0,hr:spk?1:0},
+   ann:{aI:dis>.03?'放電電流 ↑（－端入）':chg>.05?'充電電流 ↓（小）':'',aV1:'',aV2:spk?`高壓 ${kv(v2)}`:'',aSp:spk?'⚡ 跳火（中心電極 −）':''},
+   cards:[['主線圈輸出',(emf>0?'＋':emf<0?'－':'')+Math.round(Math.abs(emf)*Vm/A*A)+' V','mut'],['主電容器',Math.round(V)+' V','lv'],['SCR',d>=0&&d<.1&&dis>.01?'導通':'截止',d>=0&&d<.1&&dis>.01?'gd':'pos'],['觸發脈衝',gate>.05?'正脈衝':gate<-.05?'負脈衝（不導通）':'—','sig'],['二次（高壓）電壓',kv(v2),'hv'],['點火提前','BTDC 約 '+Math.round(adv)+'°','']]}},
+ apply(s){$('fw').setAttribute('transform',`rotate(${-(360*(cyc+t)-14)} 110 300)`);
+  const blk=s.emf<-.05;$('dio').classList.toggle('x',blk);$('dx').textContent=blk?'✕ 負半波：反向截止':'';
+  $('scr').classList.toggle('on',s.scr);$('cV').textContent=Math.round(s.V)+' V';
+  const o=cl(s.V/300,0,1);$('cPp').style.opacity=$('cPn').style.opacity=o;sparkJ(s.spk,0)},
+ series:[['主線圈電壓','--mut',s=>s.emf],['電容器電壓','--lv',s=>s.V/390],['觸發脈衝','--sig',s=>s.gate],['二次電壓','--hv',s=>s.v2/35]],
+ tdc:s=>.80+s.adv/360,
+ facts:['電源由磁電機供應（電容放電式磁電機點火系統）；含整流器（二極體）、主電容器、觸發電路、SCR；構造簡單、價格便宜，常用於機車、小引擎。','主線圈匝數多：AC 約 300～400V → 二極體整流 → 主電容器蓄電 DC 約 300～400V。副線圈匝數少：產生觸發脈衝。','SCR 為 PNPN 閘流體，有陽極 A、陰極 K、閘極 G；閘極 G 只能使 SCR 導通，不能使其截止。','轉速愈快，觸發脈衝電壓與頻率愈高，SCR 提早觸發 → 自動點火提前，不需另設提前機構。','缺點：火花持續時間較短（約 200 µs），易失火；高轉速時充電次數多、耗電較大。'],
+ note:'依課本圖 6-34，主電容器串聯在點火線圈前：放電時電流由線圈「－」端（搭鐵端）流入、往上流，磁極為下 N 上 S。線圈上的＋／－是接頭標示，不是高壓極性。放電電流是反向「增加」，與接點式白金張開時正向「減少」的磁通變化方向相同，所以高壓極性一樣，火星塞中心電極仍為負（負極性跳火）。'};
+SYS.dc={name:'DC-CDI',
+ phases:()=>[
+ {b:[[.90,1],[0,.25]],rep:.95,t:'① 充電：DC12V → 振盪器 → 變壓器 → 整流 → 電容器',s:'電瓶 DC 12V → 振盪器 AC 12V → 變壓器 AC 300～400V → 整流 DC 300～400V → 主電容器充電（上＋下－）。',
+  d:'SCR 截止後，電瓶直流電（DC 12V）經點火開關送到振盪器變成交流電（AC 12V），再經變壓器升壓為 AC 300～400V，最後經整流器（二極體）整流為 DC 300～400V，存入主電容器。此時磁波線圈產生的負脈衝不會使 SCR 導通。'},
+ {b:[[.25,.76]],rep:.5,t:'② 電容器充飽待命（SCR 截止）',s:'主電容器保持 DC 300～400V，SCR 斷路，等待觸發脈衝。',
+  d:'主電容器充飽 DC 300～400V，SCR 在斷路狀態，等待信號產生器的觸發脈衝。點火開關 ON、引擎未運轉時，系統就停在這個狀態。'},
+ {b:[[.76,.80]],rep:.785,fast:1,t:'③ 磁波線圈正脈衝 → SCR 閘極 G',s:'分電盤內磁波線圈式信號產生器產生正脈衝，經閘極 G 使 SCR 導通。',
+  d:'引擎運轉時，分電盤內的磁波線圈式信號產生器產生正脈衝信號電壓，送到 SCR 閘極 G，促使 SCR 導通。轉速愈快，脈衝電壓與頻率愈高，SCR 提早觸發，火星塞提早跳火（自動提前點火）。'},
+ {b:[[.80,.90]],rep:.802,fast:1,t:'④ SCR 導通 → 電容放電 → 跳火',s:'電容器(＋)→SCR→點火線圈(＋)→低壓線圈→(－)→搭鐵→電容器(－)；自感應抵抗電流增加，但高電壓使磁場極快建立，高壓線圈感應高壓跳火。',
+  d:'SCR 導通，主電容器的 DC 300～400V 經 SCR 放電到點火線圈「＋」端，流過低壓線圈由「－」端搭鐵回到電容器「－」極。低壓線圈雖以自感應反電動勢抵抗電流增加（楞次定律），但 300～400V 的高電壓仍使電流與磁場在極短時間內建立，磁通變化極快，高壓線圈產生高壓電供火星塞跳火（與接點式 12V 慢慢充磁、閉合時只感應約 1200V 正好對照）。放電完成後 SCR 截止，電容器再次充電，週而復始。'}],
+ draw(){coilGeo(620,170);const {T,P,S,tw,y0}=CO;
+  let s=BAT(80,375)+W('M80 375V120H110')+SWI(110,160,120,'點火開關')+W('M160 120H200')
+  +`<rect id="osc" x="200" y="98" width="72" height="46" rx="6" class="bx osc"/>`+TX(236,118,'振盪器','middle','lb')+TX(236,136,'DC→AC','middle','sm')
+  +W('M272 120H300')+`<rect x="300" y="98" width="62" height="46" rx="6" class="bx"/><path class="wind lv" style="stroke-width:2.5" d="${winding(318,104,138,4,false)}"/><path class="tr" d="M329 102V140M333 102V140"/><path class="wind lv" style="stroke-width:2.5" d="${winding(344,104,138,4,true)}"/>`+TX(331,162,'變壓器','middle','sm')
+  +W('M362 120H392')+DIO(392,120,'dio')+TX(402,148,'整流器','middle','sm')+W('M412 120H490')+JN(450,120)
+  +`<path id="scr" class="scr" d="M490 108V132L512 120Z"/><path class="tr" style="stroke-width:3" d="M514 108V132"/>`+W(`M514 120H${T}V${y0}`)+TX(502,100,'SCR','middle','lb ttl')+TX(486,110,'A','end','sm')+TX(520,110,'K','start','sm')
+  +W('M506 130L520 144V230','sg')+TX(528,150,'G','start','sm')+`<rect x="480" y="230" width="80" height="38" rx="6" class="bx"/>`+TX(520,254,'觸發電路','middle','sm')+W('M310 470H335V395H520V268','sg')
+  +W('M450 120V205')+CAPV(450,205,'cP')+W('M450 214V548','gd')+TX(426,206,'主電容器','end','lb')+TX(426,226,'','end','an lv','cV')
+  +W(`M80 470V548H${T}`,'gd')+W(`M${T} 420V548`,'gd')+TX(250,542,'搭鐵（車身）','middle','sm')
+  +`<rect x="188" y="88" width="392" height="200" rx="10" class="dash"/>`+TX(260,280,'CDI 模組','middle','sm')
+  +`<rect x="180" y="412" width="240" height="110" rx="10" class="dash"/>`+TX(300,430,'分電盤：磁波線圈式信號產生器','middle','sm')+PICK('mag',250,472).replace(/id="sens"/,'id="sens"')
+  +COIL()+W(`M${tw} 144V105H930V200`,'hv')+PLUG(930,228,'pg0')+TX(916,226,'火星塞','end','lb')+TX(916,244,'經分電盤','end','sm')+W('M950 246V548H655','gd')+ANN(612,24,'start',20);
+  FLOW('chg','M80 375V120H450V203','lv');FLOW('cb','M450 216V548H80V470','lv');
+  FLOW('ds',`M450 203V120H${T}V${y0+28}H${P}V${y0+225}H${T}V548H450V216`,'lv');FLOW('tg','M310 472H335V395H520V144L506 130','sg');
+  FLOW('sec',`M${T} ${y0+236}H${S}V${y0+28}H${tw}V144V105H930V239`,'hv');FLOW('hr',`M${T} ${y0+236}V548H950V225H938V247H932`,'hv');return s},
+ state(t){const f=fr(),Vm=350;
+  if(!run)return{V:Vm,chg:0,gate:0,dis:0,v2:0,spk:0,B:0,pol:1,adv:0,scr:false,fl:{},ann:{aI:'',aV1:'',aV2:'',aSp:''},
+   cards:[['引擎','未運轉（IG ON）','pos'],['主電容器',Vm+' V','lv'],['SCR','截止（斷路）','pos'],['振盪器','停止（已充飽）',''],['二次（高壓）電壓','0 V','hv'],['點火提前','—','']]};
+  const d=t-.8,inD=d>=0&&d<.1,u=(t-.9+1)%1;
+  const V=inD?Vm*ex(-d/.01):Vm*(1-ex(-u/.05)),chg=inD?0:ex(-u/.05);
+  const ga=.4+.6*f,gate=t>=.76&&t<.80?Math.sin(PI*(t-.76)/.04)*ga:t>=.92&&t<.95?-Math.sin(PI*(t-.92)/.03)*ga:0;
+  const dis=inD?cl((1-ex(-d/.0015))*ex(-d/.012)/.85,0,1):0,v2=d>=0?v2shape(d,35,.02):0,spk=d>=0&&d<.02?1-d/.02:0,adv=8+22*f;
+  return{V,chg,gate,dis,v2,spk,B:dis,pol:1,adv,emfV:dis>.01?V:0,scr:inD&&dis>.01,
+   fl:{chg:chg>.03?chg:0,cb:chg>.03?chg:0,ds:dis,tg:Math.abs(gate)>.05?gate:0,sec:spk?1:0,hr:spk?1:0},
+   ann:{aI:dis>.03?'放電電流 ↓':'',aV1:'',aV2:spk?`高壓 ${kv(v2)}`:'',aSp:spk?'⚡ 跳火（中心電極 −）':''},
+   cards:[['振盪器',chg>.03?'工作中（充電）':'待命',chg>.03?'lv':''],['主電容器',Math.round(V)+' V','lv'],['SCR',inD&&dis>.01?'導通':'截止',inD&&dis>.01?'gd':'pos'],['觸發脈衝',gate>.05?'正脈衝':gate<-.05?'負脈衝（不導通）':'—','sig'],['二次（高壓）電壓',kv(v2),'hv'],['點火提前','BTDC 約 '+Math.round(adv)+'°','']]}},
+ apply(s){$('pr').setAttribute('transform',`rotate(${-(-70.2+90*(cyc+(run?t:.5)))} 250 472)`);$('sens').classList.toggle('on',s.gate>.05);
+  $('osc').classList.toggle('on',s.chg>.03);$('scr').classList.toggle('on',s.scr);$('cV').textContent=Math.round(s.V)+' V';
+  const o=cl(s.V/300,0,1);$('cPp').style.opacity=$('cPn').style.opacity=o;sparkJ(s.spk,0)},
+ series:[['電容器電壓','--lv',s=>s.V/350],['觸發脈衝','--sig',s=>s.gate],['一次（放電）電流','--pos',s=>s.dis],['二次電壓','--hv',s=>s.v2/35]],
+ tdc:s=>.80+s.adv/360,
+ facts:['電源由電瓶供應（電容放電式電瓶點火系統）；CDI 模組含振盪器（直流交流轉換器）、變壓器、整流器、觸發電路、SCR、主電容器；較常用於汽車，價格較貴。','DC 12V → 振盪器 AC 12V → 變壓器 AC 300～400V → 整流 DC 300～400V → 主電容器蓄存。','多缸引擎由分電盤內磁波線圈式信號產生器產生觸發脈衝：正脈衝使 SCR 導通放電；負脈衝 SCR 不導通。','點火開關 ON、引擎未運轉：SCR 斷路，主電容器充入 DC 300～400V 待命。','轉速愈快，脈衝電壓與頻率愈高，SCR 提早觸發 → 自動提前點火。'],
+ note:'取消勾選「引擎運轉」可看點火開關 ON、引擎未運轉時的待命狀態。磁極方向為右手定則示意；CDI 是電流「增加」時感應高壓，點火線圈的繞向與接法會使火星塞中心電極仍為負（負極性跳火）。'};
+/* ---------- engine ---------- */
+let FLW=[],PH=[],cards=[];
+function sparkJ(v,j){for(let k=0;k<4;k++){const g=$('pg'+k+'g');if(!g)break;const o=k==j?v:0;g.style.opacity=o*.55;$('pg'+k+'s').style.opacity=o?1:0}
+ if(sysK=='pt'||sysK=='el')for(let k=0;k<4;k++){}}
+function build(){S=SYS[sysK];FQ=[];const body=S.draw();
+ $('sv').innerHTML=body+FQ.join('')+`<foreignObject x="14" y="6" width="${sysK=='pt'||sysK=='el'?600:580}" height="80"><div xmlns="http://www.w3.org/1999/xhtml" class="cap"><b id="capT"></b><span id="capD"></span></div></foreignObject>`;
+ FLW=[...$('sv').querySelectorAll('.fp')].map(p=>{const L=p.getTotalLength(),n=Math.max(2,Math.round(L/27)),g=$(p.id+'_d');g.innerHTML='<circle r="4.6"/>'.repeat(n);return{id:p.id,p,L,n,g,c:[...g.children],o:0}});
+ [...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.k==sysK));
+ $('facts').innerHTML=S.facts.map(x=>`<li>${x}</li>`).join('');$('nt').textContent=S.note;
+ opts();rebuildPhases();chart()}
+function rebuildPhases(){PH=S.phases();
+ $('phb').innerHTML=PH.map((p,k)=>`<button data-i="${k}">${p.t.split(/\s/)[0]} ${p.t.replace(/^\S+\s/,'').split(/[：→]/)[0]}</button>`).join('');
+ $('pl').innerHTML=PH.map((p,k)=>`<li data-i="${k}">${p.t}</li>`).join('')}
+function curPh(){if(sysK=='dc'&&!run)return -1;for(let k=0;k<PH.length;k++)for(const[a,b]of PH[k].b)if(t>=a&&t<b)return k;return 0}
+function opts(){let h='';
+ if(sysK!='pt')h+=`<label>引擎轉速 <input type="range" id="rpm" min="600" max="6000" step="100" value="${rpm}"><b id="rpv">${rpm} rpm</b></label>`;
+ if(sysK=='el')h+=['mag:磁波線圈式','hall:霍爾式','opt:光電式'].map(x=>{const[k,n]=x.split(':');return`<button data-p="${k}" class="${pick==k?'on':''}" style="${pick==k?'background:var(--ac);color:#fff;border-color:var(--ac)':''}">${n}</button>`}).join('');
+ if(sysK=='mg')h+=['lv:低壓感應式（圖 6-27）','hv:高壓感應式（圖 6-28）'].map(x=>{const[k,n]=x.split(':');return`<button data-m="${k}" style="${mgt==k?'background:var(--ac);color:#fff;border-color:var(--ac)':''}">${n}</button>`}).join('')+`<label><input type="checkbox" id="kill" ${kill?'checked':''}> 熄火開關 ON</label>`+(mgt=='hv'?`<label><input type="checkbox" id="det" ${det?'checked':''}> 高壓線脫落</label>`:'');
+ if(sysK=='dc')h+=`<label><input type="checkbox" id="run" ${run?'checked':''}> 引擎運轉</label>`;
+ $('opt').innerHTML=h}
+function chart(){const r0=run;run=true;const N=500,X=k=>60+k/N*920,Y=v=>108-cl(v,-1.1,1.1)*72;let h='';
+ PH.forEach((p,k)=>p.b.forEach(([a,b])=>{h+=`<rect class="band" x="${60+a*920}" y="16" width="${(b-a)*920}" height="172" fill="${k%2?'color-mix(in srgb,var(--ac) 9%,transparent)':'color-mix(in srgb,var(--lv) 9%,transparent)'}"/>`;if(b-a>.03)h+=`<text class="bl" x="${60+(a+b)/2*920}" y="31" text-anchor="middle">${p.t.split(' ')[0]}</text>`}));
+ h+=`<path class="ax" d="M60 108H980M60 16V188"/>`;
+ const SS=[];for(let k=0;k<=N;k++)SS.push(S.state(k/N));
+ S.series.forEach(([n,c,f],j)=>{h+=`<polyline class="sr" data-i="${j}" fill="none" stroke="var(${c})" stroke-width="2.4" stroke-linejoin="round" points="${SS.map((s,k)=>X(k).toFixed(1)+','+Y(f(s)).toFixed(1)).join(' ')}"/>`});
+ if(S.tdc){const x=60+S.tdc(SS[0])*920;h+=`<path class="tdc" d="M${x} 16V188"/><text x="${x+4}" y="184" class="an rd" style="font-size:12px">上死點 TDC</text>`}
+ h+=`<line id="cur" class="cur" x1="60" x2="60" y1="16" y2="188"/><text x="60" y="198" class="sm">0</text><text x="980" y="198" text-anchor="end" class="sm">一個點火週期 →</text>`;
+ run=r0;$('ch').innerHTML=h;if(hlS>=S.series.length)hlS=-1;
+ $('cleg').innerHTML='<span class="lt">點選波形凸顯：</span>'+S.series.map(([n,c],j)=>`<button class="chip" data-i="${j}"><i class="sw" style="background:var(${c})"></i>${n}</button>`).join('')+'<button class="chip" data-i="-1">全部顯示</button>'+(S.tdc?'<span><i class="sw" style="background:var(--pos)"></i>上死點（轉速愈高，點火愈提前）</span>':'');hlApply()}
+let hlS=-1;
+function hlApply(){const ls=[...$('ch').querySelectorAll('.sr')];ls.forEach(p=>{const on=hlS<0||+p.dataset.i==hlS;p.style.opacity=on?1:.12;p.setAttribute('stroke-width',hlS>=0&&on?4.5:2.4)});
+ const sel=ls.find(p=>+p.dataset.i==hlS);if(sel)sel.parentNode.insertBefore(sel,$('cur'));
+ [...$('cleg').querySelectorAll('.chip')].forEach(b=>{const i=+b.dataset.i;b.classList.toggle('on',i==hlS);b.classList.toggle('dim',hlS>=0&&i>=0&&i!=hlS)})}
+function render(dtR){const s=S.state(t),sp=S.state((t-.004+1)%1);if(s.spk&&(sysK=='pt'||sysK=='el'))s.fl['hl'+(cyc%4)]=1;for(const k in s.fl)if(k=='sec'||k.startsWith('hl'))s.fl[k]=-Math.abs(s.fl[k]);
+ for(const F of FLW){const v=s.fl[F.id]||0;if(Math.abs(v)<.02){F.g.style.display='none';continue}F.g.style.display='';
+  const sp_=Math.sign(v)*(40+150*Math.min(1,Math.abs(v)));F.o=((F.o+sp_*dtR)%F.L+F.L)%F.L;const st=F.L/F.n;
+  F.c.forEach((c,k)=>{const q=F.p.getPointAtLength((k*st+F.o)%F.L);c.setAttribute('cx',q.x.toFixed(1));c.setAttribute('cy',q.y.toFixed(1))});F.g.style.opacity=.5+.5*Math.min(1,Math.abs(v)*1.6)}
+ fld(s.B);termPol(s.pol);$('hvP').style.opacity=$('hvL').style.opacity=s.spk?1:0;if($('hrT1'))$('hrT1').style.opacity=$('hrT2').style.opacity=s.spk?1:0;
+ const a=Math.abs(s.B),dB=a-Math.abs(sp.B);$('aB').setAttribute('class','an fd');$('aB').textContent=dB< -.05?'磁場迅速消失！':dB>.004&&a>.03?'磁場建立中（增強）':a>.5?'磁場最強（飽和）':'';
+ for(const k in s.ann){const e=$(k);if(e)e.textContent=s.ann[k]}
+ {const dS=s.B-sp.B,inc=dB>0,show=Math.abs(dS)>.002&&(s.emfV||0)>2,{x0,yt,yb}=CO,x=x0+50,up=dS>0;
+  $('emf').setAttribute('d',show?(up?`M${x} ${yb-30}V${yt+30}M${x-8} ${yt+42}L${x} ${yt+30}L${x+8} ${yt+42}`:`M${x} ${yt+30}V${yb-30}M${x-8} ${yb-42}L${x} ${yb-30}L${x+8} ${yb-42}`):'');
+  $('emfT').textContent=show?(inc?'自感應：抵抗電流增加':'自感應：阻止電流減少'):'';
+  $('aV1').textContent=show?`自感應電壓 ≈ ${Math.round(s.emfV)} V`:''}
+ ['aI','aV1'].forEach(k=>$(k)&&$(k).setAttribute('class','an lv'));$('aV1')&&$('aV1').setAttribute('class','an '+(sysK=='ac'||sysK=='dc'?'fd':'sg'));$('aV2')&&$('aV2').setAttribute('class','an hv');$('aSp')&&$('aSp').setAttribute('class','an rd');
+ S.apply(s);
+ $('cards').innerHTML=s.cards.map(([l,v,c])=>`<div class="card"><i>${l}</i><b style="${c?`color:var(--${c=='mut'?'fg':c})`:''}">${v}</b></div>`).join('');
+ let k=curPh();const P=sysK=='mg'&&kill?{t:'熄火開關 ON：低壓線路搭鐵 → 不跳火',s:'熄火開關把低壓線路直接搭鐵，白金張開時電流仍經熄火開關流通，磁場不會突然消失，高壓線圈感應不到高壓，引擎熄火。',d:'磁電機點火系統的熄火方式是將低壓線路搭鐵（電瓶點火系統則是將低壓線路斷路）。熄火開關 ON 時，低壓電流經熄火開關直接搭鐵，白金張開也切不斷電流，磁場只隨磁電機交流電壓慢慢變化，高壓線圈感應的電壓太低，火星塞不跳火，引擎熄火。'}:k<0?{t:'② 點火開關 ON、引擎未運轉',s:'SCR 斷路，主電容器已充入 DC 300～400V 待命；信號產生器沒有脈衝，不會跳火。',d:'點火開關 ON、引擎未運轉時，SCR 在斷路狀態，主電容器充入 DC 300～400V 的直流電待命。引擎一轉動，磁波線圈產生正脈衝，SCR 才會導通放電。'}:PH[k];
+ $('capT').textContent=P.t;$('capD').textContent=P.s;$('pt').textContent=P.t;$('pd').textContent=P.d;
+ [...$('phb').children].forEach((b,i)=>b.classList.toggle('on',i==k));[...$('pl').children].forEach((b,i)=>b.classList.toggle('on',i==k));
+ const cu=$('cur');cu.setAttribute('x1',60+t*920);cu.setAttribute('x2',60+t*920);cu.style.opacity=k<0?0:1;
+ if(document.activeElement!==$('pos'))$('pos').value=Math.round(t*1000)}
+function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(play&&!(sysK=='dc'&&!run)){let v=$('spd').value/100;const k=curPh();if($('slow').checked&&k>=0&&PH[k].fast)v*=.2;t+=dt*v;if(t>=1){t-=1;cyc++}}
+ render(dt);requestAnimationFrame(loop)}
+const setPlay=p=>{play=p;$('bp').textContent=p?'⏸ 暫停':'▶ 播放'};
+function go(k){if(sysK=='dc'&&!run)return;k=(k+PH.length)%PH.length;t=PH[k].rep;setPlay(false)}
+$('tabs').innerHTML=Object.keys(SYS).map(k=>`<button data-k="${k}">${SYS[k].name}點火系統</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){sysK=b.dataset.k;t=0;cyc=0;build();setPlay(true)}};
+$('phb').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
+$('pl').onclick=e=>{const b=e.target.closest('li');if(b)go(+b.dataset.i)};
+$('bp').onclick=()=>setPlay(!play);
+$('bnext').onclick=()=>go(Math.max(0,curPh())+1);$('bprev').onclick=()=>go(Math.max(0,curPh())-1);
+$('pos').oninput=e=>{t=Math.min(e.target.value/1000,.999);setPlay(false)};
+$('opt').oninput=e=>{const x=e.target;if(x.id=='rpm'){rpm=+x.value;$('rpv').textContent=rpm+' rpm';rebuildPhases();chart()}if(x.id=='run'){run=x.checked}if(x.id=='kill'){kill=x.checked;chart()}if(x.id=='det'){det=x.checked;build()}};
+$('opt').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.p){pick=b.dataset.p;build()}if(b&&b.dataset.m){mgt=b.dataset.m;build()}};
+$('cleg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;hlS=(i==hlS)?-1:i;hlApply()};
+$('ch').onclick=e=>{const r=$('ch').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1000;t=cl((x-60)/920,0,.999);setPlay(false)};
+document.addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'&&e.target.type=='range')return;if(e.code=='Space'){e.preventDefault();setPlay(!play)}if(e.key=='ArrowRight'){e.preventDefault();$('bnext').click()}if(e.key=='ArrowLeft'){e.preventDefault();$('bprev').click()}});
+build();requestAnimationFrame(n=>{last=n;loop(n)});
+</script></body></html>
