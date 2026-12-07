@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>汽門旋轉器動畫</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: 課堂教學動畫，給高職學生看
+   IDEA 課本圖 2-32、2-33 的零件配色，接上真正的驅動來源：凸輪→搖臂
+   PICTURE 大張側視剖面，凸輪、搖臂、汽門組件同步動作；旁邊放局部放大與上視轉角
+   COLOUR 白底、深藍頁首、零件沿用課本色（鮭紅彈簧座、藍腳杯、黃鎖扣、銅色汽門），洋紅標示「正在轉」
+   TYPE Noto Sans TC 900 標題 + Noto Sans TC 內文
+   LAYOUT 筆電：左側剖面＋時間軸＋控制，右側步驟、放大圖、上視圖；手機：剖面、控制、步驟、放大圖依序往下 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--ink:light-dark(#152033,#e8edf5);--mu:light-dark(#566275,#9eabbe);--panel:light-dark(#f2f5f9,#172133);--line:light-dark(#d6dde7,#2b3952);--ac:light-dark(#d10f58,#ff5b95);--cc:light-dark(#e3e9f1,#0a0f19);--hd:#0b1f4b}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;margin:0;overflow-x:clip}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hd{position:relative;background:var(--hd);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 44px);padding-bottom:24px}
+.in{max-width:1240px;margin:0 auto}
+.hrow{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-weight:900;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0;letter-spacing:-.01em}
+.hd p{margin:10px 0 0;color:#cdd7ec;max-width:52ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:700;border:2px solid #fff;background:transparent;color:#fff;border-radius:10px;padding:9px 16px;cursor:pointer;min-height:44px}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--hd)}
+main{padding-block:24px 40px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{font-size:17px;margin:0 0 8px}
+svg{display:block;width:100%;height:auto}
+svg text{font-size:15px;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+svg text.dk{fill:#0e141c;stroke:none}
+svg text.wt{fill:#fff;stroke:none;font-size:13px}
+svg text.mu{fill:var(--mu);font-size:13px}
+svg text.ac{fill:var(--ac);font-weight:700}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.ctl button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer}
+.ctl button:hover{border-color:var(--ac)}
+.ctl #pp{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;min-width:96px}
+.ctl label{display:flex;align-items:center;gap:8px;font-size:15px}
+.ctl .wide{flex:1 1 260px}
+.ctl .wide input{flex:1}
+input[type=range]{accent-color:var(--ac);min-height:32px}
+output{font-variant-numeric:tabular-nums;min-width:3.2em;display:inline-block}
+.right{display:grid;gap:16px;align-content:start}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.steps li{border-left:5px solid var(--line);padding:8px 12px;border-radius:0 10px 10px 0;cursor:pointer}
+ol.steps li b{display:block;font-size:16px}
+ol.steps li span{font-size:15px;color:var(--mu)}
+ol.steps li.on{border-left-color:var(--ac);background:var(--bg)}
+ol.steps li.on span{color:var(--ink)}
+.duo{display:grid;gap:16px;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+@media(max-width:560px){.duo{grid-template-columns:minmax(0,1fr)}}
+.status{margin:8px 0 0;font-size:15px;min-height:3.2em}
+.big{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;margin:6px 0 0;text-align:center}
+.cap{font-size:13px;color:var(--mu);text-align:center;margin:0}
+.why{margin:8px 0 0;font-size:15px;color:#cdd7ec}
+.cmp{margin-top:28px}
+.cmp h2{font-size:22px;margin:0 0 10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{border-bottom:2px solid var(--ink)}
+tbody th{font-weight:700;white-space:nowrap}
+.note{font-size:13px;color:var(--mu);margin-top:10px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack th,.stack td{border:0;padding:3px 0}.stack td{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px}.stack td::before{content:attr(data-l);color:var(--mu)}}
+@media(prefers-reduced-motion:reduce){.ctl #pp{outline:2px dashed var(--ac)}}
+</style>
+</head>
+<body>
+<header class="hd band"><div class="in hrow">
+ <a href="../../" style="position:absolute;top:calc(env(safe-area-inset-top,0px) + 8px);color:#cdd7ec;font-size:14px;text-decoration:none">← 汽車教學動畫總站</a>
+ <div>
+  <h1>汽門旋轉器：汽門在哪一刻轉動？</h1>
+  <p>凸輪推動搖臂，搖臂往下壓。看兩種旋轉器各靠什麼讓汽門轉。</p>
+  <p class="why">讓汽門旋轉，是為了使汽門面與汽門座磨耗平均、不易積碳、受熱較均勻。</p>
+ </div>
+ <div class="tabs" role="group" aria-label="旋轉器種類">
+  <button id="m0" aria-pressed="true">自由式（圖 2-32）</button>
+  <button id="m1" aria-pressed="false">自轉式（圖 2-33）</button>
+ </div>
+</div></header>
+
+<main class="band"><div class="in">
+ <div class="grid">
+  <section class="card">
+   <h2 id="sideT">側視剖面</h2>
+   <svg id="side" viewBox="0 0 460 520" role="img" aria-label="凸輪、搖臂與汽門組件側視動畫"></svg>
+   <svg id="tl" viewBox="0 0 360 76" aria-label="一個凸輪轉動週期的汽門開度"></svg>
+   <div class="ctl">
+    <button id="pp">⏸ 暫停</button>
+    <button id="prev">◀ 上一步</button>
+    <button id="next">下一步 ▶</button>
+    <button id="rs">轉角歸零</button>
+    <label>速度 <input id="spd" type="range" min="0.25" max="2" step="0.25" value="1"></label>
+    <label class="wide">凸輪轉角 <output id="alo">0°</output><input id="al" type="range" min="0" max="359" value="0"></label>
+   </div>
+  </section>
+
+  <div class="right">
+   <section class="card"><h2>動作步驟</h2><ol class="steps" id="steps"></ol></section>
+   <div class="duo">
+    <section class="card"><h2 id="detT">局部放大</h2><svg id="det" viewBox="0 0 360 210"></svg><p class="status" id="stx"></p></section>
+    <section class="card"><h2>上視圖：汽門轉角</h2><svg id="top" viewBox="0 0 220 170"></svg><p class="big" id="angT">0°</p><p class="cap">由汽門腳往下看，轉角已放大</p></section>
+   </div>
+  </div>
+ </div>
+
+ <section class="cmp">
+  <h2>兩種旋轉器比較</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>項目</th><th>自由式</th><th>自轉式</th></tr></thead>
+   <tbody>
+    <tr><th>構造重點</th><td data-l="自由式">汽門腳加裝腳杯；腳杯與汽門腳之間留有間隙，鎖扣不夾緊汽門</td><td data-l="自轉式">彈簧座斜槽內裝鋼珠與鋼珠彈簧，鋼珠上方有撓曲墊片與座</td></tr>
+    <tr><th>轉動的力量</th><td data-l="自由式">汽門浮動時，靠引擎震動</td><td data-l="自轉式">汽門彈簧力變大，壓動鋼珠沿斜槽滾動</td></tr>
+    <tr><th>何時轉動</th><td data-l="自由式">搖臂剛下壓、汽門打開前的極短時間</td><td data-l="自轉式">汽門開啟、彈簧被壓縮的過程</td></tr>
+    <tr><th>轉動方向</th><td data-l="自由式">不固定，轉角大小也不一定</td><td data-l="自轉式">固定朝同一方向，每次確實轉一點</td></tr>
+    <tr><th>特點</th><td data-l="自由式">構造簡單，一般引擎採用較多</td><td data-l="自轉式">構造較複雜，轉動確實</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note">動畫為示意：間隙、凸輪升程與汽門轉角都經過放大，方便觀察。</p>
+ </section>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const r0=26,H=33,W=80,G=6,PM=H*120/110;
+const Lf=s=>(1+Math.cos(Math.PI*s))/2;
+const RN=11,D=r0+H-RN;
+const camR=a=>Math.max(r0,D*Math.cos(a*Math.PI/180)+RN);
+const camPts=Array.from({length:180},(_,i)=>{const r=i*2*Math.PI/180,s=Math.sin(r),c=Math.cos(r);return D*c+RN>r0?(RN*s).toFixed(1)+','+(-D-RN*c).toFixed(1):(r0*s).toFixed(1)+','+(-r0*c).toFixed(1)}).join(' ');
+const STG=[
+ [{t:'汽門關閉',d:'凸輪基圓對著搖臂，搖臂不動。汽門彈簧向上推彈簧座，經鎖扣拉住汽門，汽門緊靠在汽門座上。'},
+  {t:'腳杯下壓，汽門浮動並轉動',d:'凸角頂起搖臂，搖臂先推腳杯，再經鎖扣推彈簧座，壓縮汽門彈簧。腳杯與汽門腳間還有間隙，這一瞬間汽門不受彈簧張力而浮動，引擎震動讓它轉過一些角度。'},
+  {t:'汽門開啟',d:'間隙消除，腳杯直接推汽門腳，汽門向下打開。汽門再次受力，不再轉動。'},
+  {t:'汽門回關',d:'凸角轉過，汽門彈簧推回彈簧座，經鎖扣把汽門拉回汽門座。下次開啟時再轉一些，方向與角度不固定。'}],
+ [{t:'汽門關閉',d:'彈簧力較小，撓曲墊片微微拱起，只壓在彈簧座外緣，沒壓到鋼珠。鋼珠彈簧把鋼珠推在斜槽高處。'},
+  {t:'汽門開啟，同時轉動',d:'凸角頂起搖臂，搖臂推汽門腳，汽門彈簧被壓縮、力量變大，把撓曲墊片壓平並壓住鋼珠。鋼珠沿斜槽往低處滾，帶動墊片、座、鎖扣與汽門朝同一方向轉。'},
+  {t:'汽門回關，不會轉回',d:'彈簧力變小，墊片恢復拱起並離開鋼珠，鋼珠彈簧把鋼珠推回高處。汽門不跟著倒轉，所以每開一次就往同方向多轉一點。'}]];
+const STEPS=[[.08,.31,.42,.62],[.08,.4,.62]];
+let mode=0,t=.08,run=true,spd=1,ang=0,sh=0,target=null,last=performance.now(),S;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce)run=false;
+function st(t){const al=(t*360+180)%360,p=(camR(-al)-r0)*120/110;return{t,al,p,rise:t<.5,v:mode?p:Math.max(0,p-G)}}
+function stage(s){if(s.p<.05)return 0;if(mode)return s.rise?1:2;if(s.rise)return s.p<G?1:2;return 3}
+const spinning=s=>mode?(s.rise&&s.p>.05):(s.rise&&s.p>.05&&s.p<G);
+const coil=(top,bot,x0,x1,n)=>{const q=[`${(x0+x1)/2},${top}`];for(let i=0;i<n;i++)q.push(`${i%2?x1:x0},${(top+(bot-top)*(i+.5)/n).toFixed(1)}`);q.push(`${(x0+x1)/2},${bot}`);return `<polyline points="${q.join(' ')}" fill="none" stroke="#7d8692" stroke-width="5" stroke-linejoin="round"/>`};
+const mk=(cx,r,y1,y2,col)=>{let s='';for(let k=0;k<6;k++){const a=(ang+k*60)*Math.PI/180,c=Math.cos(a);if(c>.1){const x=(cx+r*Math.sin(a)).toFixed(1);s+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="${(1.5+2.5*c).toFixed(1)}" opacity="${(.35+.65*c).toFixed(2)}"/>`}}return s};
+const lab=(px,py,tx,ty,txt,cls='')=>`<line x1="${px}" y1="${py}" x2="${tx-4}" y2="${ty-5}" stroke="var(--mu)" stroke-width="1.2"/><text x="${tx}" y="${ty}" class="${cls}">${txt}</text>`;
+
+function side(){
+ const {p,v,al}=S,fl=!mode&&spinning(S),th=Math.asin(Math.min(1,p/120))*180/Math.PI;
+ let o=`<defs><marker id="ahS" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--ac)"/></marker></defs>`;
+ o+=`<rect x="200" y="436" width="260" height="84" fill="var(--cc)"/><text x="446" y="510" text-anchor="end" class="mu">燃燒室</text>`;
+ o+=`<rect x="200" y="400" width="260" height="40" fill="#8a929c"/><rect x="284" y="400" width="32" height="34" fill="#6f7782"/><rect x="258" y="432" width="84" height="8" fill="var(--cc)"/><text x="208" y="425" class="dk">汽缸蓋</text>`;
+ const tip=mode?112+v:124+v,stem=fl?'var(--ac)':'#9aa3ad';
+ const top=mode?160+v+(6-4*p/PM):164+p;
+ o+=coil(top,400,252,348,11);
+ o+=`<rect x="290" y="${tip}" width="20" height="${436+v-tip}" fill="${stem}"/>`;
+ o+=`<polygon points="290,${424+v} 310,${424+v} 340,${436+v} 340,${446+v} 260,${446+v} 260,${436+v}" fill="#d9925e" stroke="#a86a3c"/>`;
+ o+=mk(300,36,437+v,445+v,'#6b3d1a')+mk(300,8,350+v,396+v,'#4d5560');
+ if(!mode){const a=112+p;
+  o+=`<rect x="245" y="${a+30}" width="110" height="22" rx="3" fill="#f0916c"/>`;
+  o+=`<polygon points="276,${a+24} 290,${a+24} 290,${a+48} 284,${a+48}" fill="#f2d21b" stroke="#b89c0c"/><polygon points="324,${a+24} 310,${a+24} 310,${a+48} 316,${a+48}" fill="#f2d21b" stroke="#b89c0c"/>`;
+  o+=`<path d="M278 ${a}h44v24h-12v-18h-20v18h-12z" fill="#5aa0d8" stroke="#3b7cb2"/>`;
+  o+=lab(322,a+8,372,a+14,'腳杯')+lab(320,a+40,372,a+42,'鎖扣（鎖片）')+lab(355,a+46,372,a+70,'彈簧座');
+ }else{const b=6-4*p/PM,T=112+v,yB=T+20+b;
+  o+=`<rect x="250" y="${yB}" width="100" height="28" rx="3" fill="#f0916c"/>`;
+  const u=p/PM;for(const x0 of [254,316]){const bx=x0+6+16*u,cy=yB+9+(bx-x0)/30*4-5,zz=[];for(let i=0;i<=5;i++)zz.push(`${(bx+5+(x0+30-bx-5)*i/5).toFixed(1)},${(cy+(i%2?-3:3)*(i>0&&i<5)).toFixed(1)}`);
+   o+=`<polygon points="${x0},${yB} ${x0+30},${yB} ${x0+30},${yB+14} ${x0},${yB+10}" fill="#a8482a"/><polyline points="${zz.join(' ')}" fill="none" stroke="#dfe6ee" stroke-width="1.5"/><circle cx="${bx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="#dfe6ee" stroke="#556"/>`}
+  o+=`<line x1="254" y1="${yB+6}" x2="232" y2="${yB+16}" stroke="var(--mu)" stroke-width="1.2"/><text x="228" y="${yB+22}" text-anchor="end">鋼珠</text>`;
+  o+=`<polyline points="256,${yB} 292,${T+20}" stroke="#e1c010" stroke-width="5" fill="none"/><polyline points="308,${T+20} 344,${yB}" stroke="#e1c010" stroke-width="5" fill="none"/>`;
+  o+=`<rect x="262" y="${T+12}" width="76" height="8" rx="2" fill="#6b8fb8"/>`+mk(300,36,T+12,T+20,'#1f3a63');
+  o+=`<polygon points="280,${T+8} 290,${T+8} 290,${T+30} 285,${T+30}" fill="#f2d21b" stroke="#b89c0c"/><polygon points="320,${T+8} 310,${T+8} 310,${T+30} 315,${T+30}" fill="#f2d21b" stroke="#b89c0c"/>`;
+  o+=lab(338,T+15,372,T+14,'座')+lab(344,yB-2,372,T+40,'撓曲墊片')+lab(350,yB+14,372,T+66,'彈簧座')+`<text x="372" y="${T+84}" class="mu">斜槽內有鋼珠</text>`;
+ }
+ o+=lab(350,300,372,330,'汽門彈簧')+lab(338,442+v,372,476+v,'汽門');
+ o+=`<rect x="174" y="28" width="12" height="66" fill="#b5bcc6"/>`;
+ o+=`<g transform="rotate(${th.toFixed(2)} 180 94)"><rect x="54" y="86" width="254" height="16" rx="7" fill="#7c8794"/><rect x="58" y="96" width="24" height="14" rx="3" fill="#7c8794"/><circle cx="300" cy="104" r="8" fill="#7c8794"/></g><circle cx="180" cy="94" r="6" fill="#2f3741"/>`;
+ o+=`<g transform="translate(70,136) rotate(${al.toFixed(1)})"><polygon points="${camPts}" fill="#e0b043" stroke="#8a6d1a" stroke-width="1.5"/><circle r="${r0}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="4 3"/><circle cy="${-(r0+H-5)}" r="4" fill="var(--ac)"/></g><circle cx="70" cy="136" r="7" fill="#2f3741"/>`;
+ o+=`<path d="M100 186 A40 40 0 0 1 72 178" fill="none" stroke="var(--ac)" stroke-width="2" marker-end="url(#ahS)"/>`;
+ o+=`<text x="196" y="44">搖臂軸</text><text x="232" y="74">搖臂</text>`;
+ o+=`<text x="18" y="226">凸輪</text><text x="18" y="246" class="mu">虛線：基圓</text><text x="18" y="264" class="mu">紅點：凸角尖端</text><text x="18" y="282" class="mu">中心黑點：凸輪軸</text>`;
+ if(spinning(S))o+=`<path d="M276 ${372+v} A26 8 0 1 0 324 ${372+v}" fill="none" stroke="var(--ac)" stroke-width="3" marker-end="url(#ahS)"/><text x="206" y="${350+v}" class="ac">${mode?'汽門正在轉':'汽門浮動，正在轉'}</text>`;
+ else o+=`<text x="206" y="${350+v}" class="mu">直線條紋：觀察是否轉動</text>`;
+ return o;
+}
+
+function det(){
+ let o='';
+ if(!mode){
+  const gap=G-Math.min(S.p,G),gz=gap*3,tip=50+gz,gt=tip+52,fl=spinning(S);
+  o+=`<defs><marker id="ahD" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--ac)"/></marker></defs>`;
+  o+=`<polygon points="60,140 131,140 138,210 60,210" fill="#f0916c"/><polygon points="300,140 229,140 222,210 300,210" fill="#f0916c"/>`;
+  o+=`<rect x="160" y="${tip}" width="40" height="${240-tip}" fill="${fl?'var(--ac)':'#9aa3ad'}"/>`;
+  o+=`<rect x="160" y="${gt}" width="7" height="42" fill="var(--panel)"/><rect x="193" y="${gt}" width="7" height="42" fill="var(--panel)"/>`;
+  o+=`<polygon points="128,110 160,110 160,210 138,210" fill="#f2d21b" stroke="#b89c0c"/><polygon points="232,110 200,110 200,210 222,210" fill="#f2d21b" stroke="#b89c0c"/><rect x="160" y="120" width="6" height="24" fill="#f2d21b" stroke="#b89c0c"/><rect x="194" y="120" width="6" height="24" fill="#f2d21b" stroke="#b89c0c"/>`;
+  o+=`<path d="M120 30H240V110H210V50H150V110H120Z" fill="#5aa0d8" stroke="#3b7cb2"/>`;
+  o+=`<text x="180" y="${Math.min(tip+28,104)}" text-anchor="middle" class="dk" style="font-size:13px">汽門腳</text>`;
+  if(gz>.6)o+=`<rect x="161" y="50" width="38" height="${gz}" fill="var(--ac)" opacity=".35"/>`;
+  o+=`<line x1="200" y1="${50+gz/2}" x2="246" y2="74" stroke="var(--mu)"/><text x="250" y="80" class="${gz>.6?'ac':''}">${gz>.6?'間隙':'間隙消除'}</text>`;
+  o+=`<text x="250" y="40">腳杯</text><text x="124" y="132" text-anchor="end">鎖扣</text><text x="66" y="200" class="dk">彈簧座</text>`;
+  if(S.p>.05&&S.rise)o+=`<line x1="100" y1="4" x2="100" y2="26" stroke="var(--ac)" stroke-width="3" marker-end="url(#ahD)"/><text x="16" y="20" class="ac">搖臂推</text>`;
+  $('stx').textContent=S.p<.05?'彈簧力經彈簧座→鎖扣拉住汽門腳的槽，汽門受彈簧力。':(S.rise&&S.p<G)?'腳杯與鎖扣往下，間隙變小；鎖扣離開槽邊，汽門不受彈簧力而浮動。':S.p>=G?'間隙消除，腳杯直接推汽門腳，汽門打開。':'間隙恢復，鎖扣重新拉住汽門。';
+ }else{
+  const u=S.p/PM,bx=80+130*u,fy=x=>124+(x-50)/24,cy=fy(bx)-14,bt=cy-14,gp=S.rise?8*(1-Math.min(1,u*5)):8*Math.min(1,(1-u)*5),wy=bt-gp;
+  o+=`<defs><marker id="ahP" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="var(--ac)"/></marker></defs>`;
+  o+=`<rect x="20" y="108" width="320" height="84" fill="#f0916c"/><polygon points="50,100 290,100 290,134 50,124" fill="var(--panel)"/>`;
+  const sx=bx+14,n=8,zz=[];for(let i=0;i<=n;i++)zz.push(`${(sx+(290-sx)*i/n).toFixed(1)},${(cy+(i%2?-7:7)*(i>0&&i<n)).toFixed(1)}`);
+  o+=`<polyline points="${zz.join(' ')}" fill="none" stroke="#556" stroke-width="2.5"/>`;
+  o+=`<circle cx="${bx}" cy="${cy}" r="14" fill="#dfe6ee" stroke="#556" stroke-width="1.5"/>`;
+  o+=`<rect x="20" y="${wy-16}" width="320" height="16" fill="#f2d21b"/><rect x="20" y="${wy-38}" width="320" height="22" fill="#6b8fb8"/>`;
+  let tk='';for(let i=0;i<11;i++){const x=20+(((i*32+sh)%352)+352)%352;if(x<338)tk+=`<line x1="${x}" y1="${wy-36}" x2="${x}" y2="${wy-18}" stroke="#fff" stroke-width="3" opacity=".75"/><line x1="${x}" y1="${wy-14}" x2="${x}" y2="${wy-2}" stroke="#8a6d1a" stroke-width="2"/>`}
+  o+=tk;
+  o+=`<text x="28" y="${wy-22}" class="wt">座（與汽門一起轉）</text><text x="28" y="${wy-3}" class="dk" style="font-size:13px">撓曲墊片</text>`;
+  o+=`<text x="${bx}" y="${cy+36}" text-anchor="middle" class="dk">鋼珠</text><text x="292" y="160" text-anchor="end" class="dk" style="font-size:13px">鋼珠彈簧</text><text x="28" y="184" class="dk" style="font-size:13px">彈簧座（不轉），斜槽左高右低</text>`;
+  if(S.rise&&S.p>.05)o+=`<line x1="150" y1="${wy-50}" x2="240" y2="${wy-50}" stroke="var(--ac)" stroke-width="3" marker-end="url(#ahP)"/><text x="248" y="${wy-45}" class="ac">轉動</text>`;
+  $('stx').textContent=S.p<.05?'墊片拱起，沒壓到鋼珠，鋼珠停在斜槽高處。':S.rise?'墊片被壓平、壓住鋼珠；鋼珠往低處滾，墊片與座跟著移動＝汽門轉動。':'墊片離開鋼珠，鋼珠彈簧推回鋼珠，座與汽門不倒轉。';
+ }
+ return o;
+}
+
+function topv(){
+ const sp=spinning(S);
+ return `<circle cx="110" cy="85" r="74" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 5"/><polygon points="103,2 117,2 110,14" fill="var(--ac)"/>`+
+ (sp?`<circle cx="110" cy="85" r="66" fill="none" stroke="var(--ac)" stroke-width="3"/>`:'')+
+ `<g transform="rotate(${ang.toFixed(1)} 110 85)"><circle cx="110" cy="85" r="58" fill="#d9925e"/><circle cx="110" cy="85" r="44" fill="none" stroke="#b9763f" stroke-width="2"/><line x1="110" y1="85" x2="110" y2="30" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="36" r="5" fill="#fff"/></g><circle cx="110" cy="85" r="11" fill="#9aa3ad" stroke="#6f7782"/>`;
+}
+
+function buildTL(){
+ const vmax=mode?PM:PM-G,X=t=>14+332*t,Y=v=>56-42*v/vmax;let d='',a=null,b=null;
+ for(let i=0;i<=500;i++){const s=st(i/500);d+=(i?'L':'M')+X(s.t).toFixed(1)+' '+Y(s.v).toFixed(1);if(spinning(s)){if(a===null)a=s.t;b=s.t}}
+ $('tl').innerHTML=`<text x="14" y="12" class="mu">汽門開度（凸輪轉一圈）</text>`+(a!==null?`<rect x="${X(a)}" y="14" width="${Math.max(2,X(b)-X(a))}" height="42" fill="var(--ac)" opacity=".18"/><text x="${X(a)-4}" y="30" text-anchor="end" class="ac" style="font-size:13px">${mode?'轉動':'浮動・轉動'}</text>`:'')+
+ `<line x1="14" y1="56" x2="346" y2="56" stroke="var(--line)"/><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2.5"/><text x="14" y="73" class="mu">關閉</text><text x="180" y="73" text-anchor="middle" class="mu">全開</text><text x="346" y="73" text-anchor="end" class="mu">關閉</text><line id="cur" y1="14" y2="58" stroke="var(--ac)" stroke-width="3"/>`;
+ $('steps').innerHTML=STG[mode].map((s,i)=>`<li data-i="${i}"><b>${i+1}. ${s.t}</b><span>${s.d}</span></li>`).join('');
+ $('steps').querySelectorAll('li').forEach(li=>li.onclick=()=>goStep(+li.dataset.i));
+}
+
+function render(){
+ $('side').innerHTML=side();$('det').innerHTML=det();$('top').innerHTML=topv();
+ const c=$('cur');if(c){const x=14+332*t;c.setAttribute('x1',x);c.setAttribute('x2',x)}
+ const k=stage(S);$('steps').querySelectorAll('li').forEach((li,i)=>li.classList.toggle('on',i===k));
+ $('angT').textContent='累計轉角 '+Math.round(ang)+'°';
+ $('al').value=Math.round(S.al);$('alo').textContent=Math.round(S.al)+'°';
+}
+
+function update(nt,dt){
+ const n=st(nt);
+ if(mode){if(n.rise&&S.rise&&n.p>S.p){const du=(n.p-S.p)/PM;ang+=du*36;sh+=du*260}}
+ else if(spinning(n))ang+=(Math.random()-.3)*680*Math.abs(dt);
+ S=n;t=nt;render();
+}
+
+function setPP(){$('pp').textContent=run?'⏸ 暫停':'▶ 播放'}
+function goStep(i){const L=STEPS[mode],k=(i+L.length)%L.length,c=stage(S);run=false;setPP();if(k>c||(k===0&&c!==0)){target=L[k]}else{target=null;t=L[k];S=st(t);render()}}
+function setMode(m){mode=m;ang=0;sh=0;t=.08;target=null;S=st(t);
+ $('m0').setAttribute('aria-pressed',m===0);$('m1').setAttribute('aria-pressed',m===1);
+ $('detT').textContent=m?'局部放大：斜槽展開圖':'局部放大：腳杯與汽門腳';
+ $('sideT').textContent=m?'側視剖面：自轉式':'側視剖面：自由式';
+ buildTL();render()}
+
+$('m0').onclick=()=>setMode(0);$('m1').onclick=()=>setMode(1);
+$('pp').onclick=()=>{run=!run;target=null;setPP()};
+$('next').onclick=()=>goStep(stage(S)+1);
+$('prev').onclick=()=>{const L=STEPS[mode],i=(stage(S)-1+L.length)%L.length;target=null;run=false;setPP();t=L[i];S=st(t);render()};
+$('rs').onclick=()=>{ang=0;sh=0;render()};
+$('spd').oninput=e=>spd=+e.target.value;
+$('al').oninput=e=>{run=false;target=null;setPP();const nt=(((+e.target.value-180)/360)%1+1)%1;let dt=nt-t;if(dt>.5)dt-=1;if(dt<-.5)dt+=1;update(nt,dt)};
+
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(run||target!==null){const step=dt*spd/4;let nt;
+  if(target!==null){const d=((target-t)%1+1)%1;if(step>=d){nt=target;target=null}else nt=(t+step)%1}
+  else nt=(t+step)%1;
+  update(nt,step)}
+ requestAnimationFrame(loop)}
+setMode(0);setPP();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

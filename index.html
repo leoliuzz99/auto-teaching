@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>汽車教學動畫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--ink:light-dark(#152033,#e8edf5);--mu:light-dark(#566275,#9eabbe);--panel:light-dark(#f2f5f9,#172133);--line:light-dark(#d6dde7,#2b3952);--ac:light-dark(#d10f58,#ff5b95);--hd:#0b1f4b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1000px;margin:0 auto}
+header{background:var(--hd);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 36px);padding-bottom:30px}
+h1{font-weight:900;font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0}
+header p{margin:10px 0 0;color:#cdd7ec}
+main{padding-block:28px 48px}
+section{margin-bottom:32px}
+h2{font-size:22px;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+a.item{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none}
+a.item:hover{border-color:var(--ac)}
+a.item b{display:block;font-size:18px}
+a.item span{font-size:15px;color:var(--mu)}
+.empty{color:var(--mu);font-size:15px;margin:0}
+footer{color:var(--mu);font-size:13px}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+ <h1>汽車教學動畫</h1>
+ <p>依課本內容製作的互動動畫，點選單元開始觀看。</p>
+</div></header>
+<main class="band"><div class="in">
+ <section>
+  <h2>引擎原理</h2>
+  <div class="list">
+   <a class="item" href="engine/valve-rotator/"><b>汽門旋轉器</b><span>自由式與自轉式，汽門在哪一刻轉動</span></a>
+  </div>
+ </section>
+ <section>
+  <h2>底盤原理</h2>
+  <p class="empty">單元陸續新增中。</p>
+ </section>
+ <section>
+  <h2>汽車電學</h2>
+  <p class="empty">單元陸續新增中。</p>
+ </section>
+ <footer>動畫為教學示意，部分間隙、升程與角度經過放大。</footer>
+</div></main>
+</body>
+</html>
