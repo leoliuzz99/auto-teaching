@@ -12,8 +12,6 @@
 | 機械式汽油泵 | https://leoliuzz99.github.io/auto-teaching/engine/mechanical-fuel-pump/ |
 | 化油器六大油路 | https://leoliuzz99.github.io/auto-teaching/engine/carburetor-circuits/ |
 | 點火系統 | https://leoliuzz99.github.io/auto-teaching/engine/ignition-systems/ |
-| 點火線圈 | https://leoliuzz99.github.io/auto-teaching/engine/ignition-coil/ |
-
 ## 底盤原理
 
 陸續新增中。
