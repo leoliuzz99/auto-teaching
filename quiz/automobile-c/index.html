@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>02000 汽車修護 丙級 學科題庫練習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1420);--ink:light-dark(#152033,#e8edf5);--mu:light-dark(#566275,#9eabbe);--panel:light-dark(#f2f5f9,#172133);--line:light-dark(#d6dde7,#2b3952);--ac:light-dark(#d10f58,#ff5b95);--hd:#0b1f4b;--ok:light-dark(#11804a,#4fd18b);--okbg:light-dark(#e4f6ec,#123726);--ng:light-dark(#c62828,#ff7a7a);--ngbg:light-dark(#fdeaea,#3a1a1f);--sel:light-dark(#e6edff,#1d2c4f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+.band{padding-left:max(5vw,14px,env(safe-area-inset-left,0px));padding-right:max(5vw,14px,env(safe-area-inset-right,0px))}
+.in{max-width:860px;margin:0 auto}
+header{background:var(--hd);color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:20px}
+header a{color:#cdd7ec;font-size:14px;text-decoration:none}
+h1{font-weight:900;font-size:clamp(24px,4.6vw,38px);line-height:1.2;margin:6px 0 0}
+header p{margin:6px 0 0;color:#cdd7ec;font-size:15px}
+main{padding-block:22px 60px}
+h2{font-size:21px;margin:0 0 12px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+h3{font-size:17px;margin:18px 0 8px}
+.modes{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-bottom:28px}
+.mode{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);font:inherit;cursor:pointer}
+.mode:hover{border-color:var(--ac)}
+.mode b{display:block;font-size:19px}
+.mode span{font-size:15px;color:var(--mu)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.wps{display:grid;gap:6px}
+.wps label{display:flex;gap:10px;align-items:flex-start;padding:6px 4px;border-radius:8px;cursor:pointer}
+.wps label:hover{background:var(--sel)}
+.wps input{margin-top:6px;width:18px;height:18px;flex:none}
+.wps small{color:var(--mu)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--hd);color:#fff;border-color:var(--hd)}
+.btn{border:0;background:var(--ac);color:#fff;border-radius:12px;padding:11px 22px;font:inherit;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--panel);color:var(--ink);border:1px solid var(--line);font-weight:400}
+.btn:disabled{opacity:.45;cursor:default}
+.mu{color:var(--mu);font-size:15px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:8px 0;margin-bottom:14px}
+.bar .row{justify-content:space-between}
+.timer{font-weight:900;font-variant-numeric:tabular-nums;font-size:20px}
+.timer.warn{color:var(--ng)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--ac)}
+.tag{display:inline-block;font-size:13px;color:var(--mu);border:1px solid var(--line);border-radius:6px;padding:0 8px;margin-right:6px}
+.tag.del{color:var(--ng);border-color:var(--ng)}
+.stem{font-size:19px;margin:8px 0 12px}
+.fig{margin:6px 0 12px}
+.fig img{max-width:100%;height:auto;background:#fff;border-radius:6px;display:block;margin-bottom:6px}
+table{border-collapse:collapse;margin:6px 0 14px;font-size:15px;background:var(--bg)}
+caption{text-align:left;font-weight:700;padding-bottom:4px}
+td,th{border:1px solid var(--mu);padding:5px 10px;text-align:center}
+td:first-child{text-align:left}
+.tw{overflow-x:auto}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt .n{font-weight:900;flex:none}
+.opt img{max-height:90px;background:#fff;border-radius:6px}
+.opt.pick{border-color:var(--hd);background:var(--sel)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.ng{border-color:var(--ng);background:var(--ngbg)}
+.opt:disabled{cursor:default}
+.res{margin-top:12px;border-radius:12px;padding:12px 14px;border:1px solid var(--line);background:var(--panel)}
+.res b.okt{color:var(--ok)} .res b.ngt{color:var(--ng)}
+.exp{margin-top:6px}
+.note{font-size:13px;color:var(--mu);margin-top:6px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;margin-top:10px}
+.sheet button{font:inherit;font-size:14px;padding:6px 0;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.sheet button.done{background:var(--sel);border-color:var(--hd)}
+.sheet button.cur{outline:2px solid var(--ac)}
+.sheet button.ok{background:var(--okbg);border-color:var(--ok)}
+.sheet button.ng{background:var(--ngbg);border-color:var(--ng)}
+.score{font-size:46px;font-weight:900;line-height:1.1}
+.pass{color:var(--ok)} .fail{color:var(--ng)}
+.rev{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.stat{display:grid;gap:4px;grid-template-columns:1fr auto;font-size:15px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px max(10px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.bnav .btn{padding:11px 6px;font-size:16px}
+body:has(.bnav) main{padding-bottom:110px}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30}
+.psheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:78vh;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:14px max(14px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));max-width:860px;margin:0 auto}
+.psheet .ph{justify-content:space-between;margin-bottom:8px}
+.psheet details{border-top:1px solid var(--line);padding:8px 0}
+.psheet summary{cursor:pointer;font-weight:700}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin:0 2px 0 6px;background:var(--bg)}
+.lg.ok{background:var(--okbg);border-color:var(--ok)} .lg.ng{background:var(--ngbg);border-color:var(--ng)}
+.sheet button.cur{outline:3px solid var(--ac);outline-offset:1px;font-weight:900}
+footer{color:var(--mu);font-size:13px;margin-top:30px}
+sub,sup{font-size:.72em}
+.fig img{cursor:zoom-in}
+.fig .zh{font-size:12px;color:#667;margin:-2px 0 6px}
+.zoom{position:fixed;inset:0;z-index:99;background:rgba(10,15,30,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;cursor:zoom-out}
+.zoom .zw{max-width:100%;max-height:calc(100% - 44px);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pinch-zoom pan-x pan-y}
+.zoom img{display:block;background:#fff;border-radius:6px;width:96vw;max-width:none;height:auto}
+.zoom .zc{color:#fff;font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+ <a href="../../">← 回教學網站首頁</a>
+ <h1>02000 汽車修護 丙級</h1>
+ <p>學科題庫練習：專業科目 7 個工作項目＋共同科目 4 項，共 1165 題</p>
+</div></header>
+<main class="band"><div class="in" id="app"></div></main>
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+const QB=window.QB, Q=QB.q, WP=QB.wp;
+const WPMAP={};WP.forEach(w=>WPMAP[w.k]=w);
+const byWp={};Q.forEach(q=>{(byWp[q.wp]=byWp[q.wp]||[]).push(q)});
+const QID={};Q.forEach(q=>QID[q.id]=q);
+const NUM=['①','②','③','④'];
+const app=document.getElementById('app');
+const KEY='auto02000c:';
+function load(k,d){try{const v=localStorage.getItem(KEY+k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}
+let wrong=new Set(load('wrong',[]));
+function saveWrong(){save('wrong',[...wrong])}
+let hist=load('hist',{});
+function saveHist(){save('hist',hist)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const same=(a,b)=>a.every((v,i)=>v===b[i]);
+
+/* ---------- option shuffling: answer lands on target position, order never identical to the original ---------- */
+function permFor(q,target){
+  const ans=q.a-1;
+  if(q.k) return [0,1,2,3];               // ordered numeric options keep original order
+  const others=[0,1,2,3].filter(i=>i!==ans);
+  for(let t=0;t<20;t++){
+    const o=shuffle(others.slice()); const p=[];let k=0;
+    for(let i=0;i<4;i++) p.push(i===target?ans:o[k++]);
+    if(!same(p,[0,1,2,3])) return p;
+  }
+  const p=[0,1,2,3];const o=others.slice();[o[0],o[1]]=[o[1],o[0]];let k=0;
+  for(let i=0;i<4;i++) p[i]=(i===target?ans:o[k++]);
+  return p;
+}
+// balanced targets: each block of 4 shufflable questions uses ①②③④ once each
+function assignPerms(list){
+  const free=list.filter(q=>!q.k);
+  let targets=[];
+  while(targets.length<free.length) targets=targets.concat(shuffle([0,1,2,3]));
+  const m=new Map();let i=0;
+  list.forEach(q=>{m.set(q.id, q.k?[0,1,2,3]:permFor(q,targets[i++]))});
+  return m;
+}
+
+/* ---------- rendering helpers ---------- */
+function wpLabel(q){const w=WPMAP[q.wp];return w.g==='pro'?`${w.c}｜${w.n}`:`共同科目 ${w.c}｜${w.n}`}
+function qHTML(q,idx,total){
+  let h=`<div><span class="tag">${esc(wpLabel(q))}　第 ${q.n} 題</span>${q.del?'<span class="tag del">官方已刪題</span>':''}${wrong.has(q.id)?'<span class="tag">錯題本</span>':''}</div>`;
+  h+=`<div class="stem">${idx!=null?`<b>${idx+1}.</b> `:''}${q.s}</div>`;
+  if(q.f) h+='<div class="fig">'+q.f.map(f=>`<img src="${f[0]}" width="${f[1]}" alt="題目附圖">`).join('')+'<div class="zh">🔍 點圖可放大</div></div>';
+  if(q.t) h+=`<div class="tw">${q.t}</div>`;
+  return h;
+}
+function optContent(q,orig){return q.oi?`<img src="${q.oi[orig]}" alt="選項圖片">`:`<span>${q.o[orig]}</span>`}
+function optsHTML(q,perm,state){ // state: {pick:pos|null, reveal:bool}
+  return '<div class="opts">'+perm.map((orig,pos)=>{
+    let c='opt';
+    if(state.reveal){ if(orig===q.a-1) c+=' ok'; else if(state.pick===pos) c+=' ng'; }
+    else if(state.pick===pos) c+=' pick';
+    return `<button class="${c}" data-pos="${pos}" ${state.reveal?'disabled':''}><span class="n">${NUM[pos]}</span>${optContent(q,orig)}</button>`;
+  }).join('')+'</div>';
+}
+function expHTML(q,perm,pickPos){
+  const ansPos=perm.indexOf(q.a-1);
+  let h='<div class="res">';
+  if(pickPos!=null){h+= perm[pickPos]===q.a-1?'<b class="okt">答對了！</b>':`<b class="ngt">答錯了。</b>你選 ${NUM[pickPos]}，`;}
+  else h+='<b class="ngt">未作答。</b>';
+  h+=`正確答案是 <b>${NUM[ansPos]}</b>。<div class="exp">${esc(q.e)}</div><div class="note">詳解由 AI 撰寫，僅供參考；正確答案以官方題庫為準。</div></div>`;
+  return h;
+}
+
+/* ---------- tap figure to zoom ---------- */
+app.addEventListener('click',e=>{
+  const img=e.target.closest('.fig img'); if(!img) return;
+  const z=document.createElement('div'); z.className='zoom'; z.setAttribute('role','dialog'); z.setAttribute('aria-label','放大圖片');
+  z.innerHTML=`<div class="zw"><img src="${img.getAttribute('src')}" alt="放大的題目附圖"></div><div class="zc">點一下關閉（可用兩指縮放）</div>`;
+  const close=()=>{z.remove();document.removeEventListener('keydown',onKey)};
+  const onKey=ev=>{if(ev.key==='Escape') close()};
+  z.onclick=close;
+  const zi=z.querySelector('img');
+  const fit=()=>{const vw=innerWidth*0.96,w=Math.min(Math.max(vw,zi.naturalWidth*2),1800);zi.style.width=w+'px';
+    if(w>vw+4) z.querySelector('.zc').textContent='可左右滑動看全圖，點一下關閉';};
+  zi.complete?fit():zi.onload=fit;
+  document.addEventListener('keydown',onKey); document.body.appendChild(z);
+});
+/* ---------- scope selection ---------- */
+let scope=new Set(load('scope',WP.map(w=>w.k)));
+function scopeHTML(){
+  const grp=(g,title)=>`<h3>${title}</h3><div class="wps">`+WP.filter(w=>w.g===g).map(w=>
+    `<label><input type="checkbox" data-wp="${w.k}" ${scope.has(w.k)?'checked':''}><span>${w.g==='pro'?w.c+'：':w.c+' '}${w.n} <small>（${byWp[w.k].length} 題）</small></span></label>`).join('')+'</div>';
+  return `<div class="box"><div class="row"><b>練習範圍</b><button class="chip" data-all="pro">全選專業</button><button class="chip" data-all="com">全選共同</button><button class="chip" data-all="none">全部取消</button></div>${grp('pro','專業科目')}${grp('com','共同科目')}</div>`;
+}
+function bindScope(onChange){
+  app.querySelectorAll('[data-wp]').forEach(cb=>cb.onchange=()=>{cb.checked?scope.add(cb.dataset.wp):scope.delete(cb.dataset.wp);save('scope',[...scope]);onChange()});
+  app.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{
+    const a=b.dataset.all;
+    if(a==='none') scope.clear(); else WP.filter(w=>w.g===a).forEach(w=>scope.add(w.k));
+    save('scope',[...scope]);onChange(true);
+  });
+}
+function poolFromScope(onlyWrong,includeDel){
+  let p=[];WP.forEach(w=>{if(scope.has(w.k)) p=p.concat(byWp[w.k])});
+  if(!includeDel) p=p.filter(q=>!q.del);
+  if(onlyWrong) p=p.filter(q=>wrong.has(q.id));
+  return p;
+}
+
+/* ---------- home ---------- */
+let leaveGuard=null;
+window.addEventListener('beforeunload',e=>{if(leaveGuard){e.preventDefault();e.returnValue=''}});
+function home(){
+  leaveGuard=null;stopTimer();
+  app.innerHTML=`<h2>選擇練習方式</h2><div class="modes">
+   <button class="mode" data-go="seq"><b>逐題練習</b><span>一題一題作答，選完立刻公布答案與詳解</span></button>
+   <button class="mode" data-go="paper"><b>組卷練習</b><span>20／40／60／80 題，做完一起公布答案與詳解</span></button>
+   <button class="mode" data-go="mock"><b>正式模擬考</b><span>80 題（專業 64＋共同 16），100 分鐘，60 分及格</span></button>
+   <button class="mode" data-go="wrong"><b>錯題本</b><span>目前 ${wrong.size} 題，可只練錯題</span></button>
+  </div>
+  <p class="mu">每次出題都會重新打亂選項順序（數值依大小排列的題目除外），正確答案平均分布在 ①～④，請記內容，不要背號碼。錯題紀錄只存在這台裝置的瀏覽器中。</p>
+  <footer>題目與答案：勞動部勞動力發展署技能檢定中心公告之學科測試參考資料（02000 汽車修護丙級、90006～90009 共同科目）。詳解由 AI 撰寫，僅供參考。</footer>`;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({seq:seqSetup,paper:paperSetup,mock:mockStart,wrong:wrongBook})[b.dataset.go]());
+  window.scrollTo(0,0);
+}
+
+/* ---------- sequential (one by one) ---------- */
+let seqOrder='seq', seqOnlyWrong=false;
+function seqSetup(){
+  const draw=keep=>{
+    const pool=poolFromScope(seqOnlyWrong,true);
+    app.innerHTML=`<h2>逐題練習</h2>${scopeHTML()}
+    <div class="box"><div class="row"><b>出題順序</b>
+      <button class="chip" data-ord="seq" aria-pressed="${seqOrder==='seq'}">照題庫順序</button>
+      <button class="chip" data-ord="rnd" aria-pressed="${seqOrder==='rnd'}">隨機</button></div>
+      <div class="row" style="margin-top:8px"><b>題目</b>
+      <button class="chip" data-w="0" aria-pressed="${!seqOnlyWrong}">全部題目</button>
+      <button class="chip" data-w="1" aria-pressed="${seqOnlyWrong}">只練錯題</button></div></div>
+    <div class="row"><button class="btn" id="go" ${pool.length?'':'disabled'}>開始（共 ${pool.length} 題）</button><button class="btn sec" id="back">回選單</button></div>`;
+    bindScope(draw);
+    app.querySelectorAll('[data-ord]').forEach(b=>b.onclick=()=>{seqOrder=b.dataset.ord;draw()});
+    app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{seqOnlyWrong=b.dataset.w==='1';draw()});
+    app.querySelector('#back').onclick=home;
+    app.querySelector('#go').onclick=()=>{
+      let list=pool.slice(); if(seqOrder==='rnd') shuffle(list);
+      const posKey='pos:'+[...scope].sort().join(',')+(seqOnlyWrong?':w':'');
+      let start=0;
+      if(seqOrder==='seq'&&!seqOnlyWrong){const p=load(posKey,0); if(p>0&&p<list.length) start=p;}
+      seqRun(list,start,seqOrder==='seq'&&!seqOnlyWrong?posKey:null);
+    };
+  };
+  draw();window.scrollTo(0,0);
+}
+function seqRun(list,start,posKey){
+  const perms=assignPerms(list);
+  let i=start,correct=0,answered=0,panel=false;
+  const picks={};
+  const idx=new Map(list.map((q,j)=>[q.id,j]));
+  const groups=WP.map(w=>[w,list.filter(q=>q.wp===w.k).sort((x,y)=>x.n-y.n)]).filter(g=>g[1].length);
+  const openG=new Set();
+  function cls(q){const r=hist[q.id];return (r===1?'ok':r===0?'ng':'')+(q===list[i]?' cur':'')}
+  function panelHTML(){
+    const cur=list[i];openG.add(cur.wp);
+    return `<div class="sheetbg" id="bg"></div><div class="psheet" role="dialog" aria-label="題目列表">
+     <div class="row ph"><b>題目列表</b><span class="mu" style="font-size:13px"><i class="lg ok"></i>答對 <i class="lg ng"></i>答錯 <i class="lg"></i>未做</span><button class="chip" id="pclose">✕ 關閉</button></div>
+     <div class="row" style="margin-bottom:8px"><button class="chip" id="p1">從第 1 題開始</button><button class="chip" id="pclr">清除作答紀錄</button></div>
+     ${groups.map(([w,qs])=>{const done=qs.filter(q=>hist[q.id]!=null).length;return `<details data-g="${w.k}" ${openG.has(w.k)?'open':''}><summary>${w.g==='pro'?w.c+'：'+w.n:'共同科目 '+w.c+' '+w.n}<span class="mu">（已做 ${done} / ${qs.length}）</span></summary>
+       <div class="sheet">${qs.map(q=>`<button data-id="${q.id}" class="${cls(q)}">${q.n}</button>`).join('')}</div></details>`}).join('')}
+    </div>`;
+  }
+  function go(j){i=j;panel=false;show();window.scrollTo(0,app.getBoundingClientRect().top+window.scrollY-8)}
+  function show(){
+    const q=list[i],perm=perms.get(q.id),pk=picks[q.id];
+    if(posKey) save(posKey,i);
+    const prev=hist[q.id];
+    app.innerHTML=`<div class="bar"><div class="row"><span>第 <b>${i+1}</b> / ${list.length} 題</span><span class="mu">本次答對 ${correct} / ${answered}</span><button class="chip" id="quit">結束</button></div><div class="prog"><i style="width:${(i+1)/list.length*100}%"></i></div></div>
+    ${qHTML(q)}${pk==null&&prev!=null?`<p class="mu" style="margin:0 0 8px">上次作答：${prev===1?'答對':'答錯'}</p>`:''}
+    ${optsHTML(q,perm,{pick:pk==null?null:pk,reveal:pk!=null})}${pk!=null?expHTML(q,perm,pk)+'<div class="row" style="margin-top:10px"><button class="btn sec" id="redo">重新作答</button></div>':''}
+    <div class="bnav"><button class="btn sec" id="prev" ${i?'':'disabled'}>◀ 上一題</button><button class="btn sec" id="list">📋 題目列表</button><button class="btn" id="next">${i<list.length-1?'下一題 ▶':'完成'}</button></div>
+    ${panel?panelHTML():''}`;
+    app.querySelectorAll('.opts .opt').forEach(b=>b.onclick=()=>{
+      const pos=+b.dataset.pos; picks[q.id]=pos; answered++;
+      const ok=perm[pos]===q.a-1; hist[q.id]=ok?1:0; saveHist();
+      if(ok){correct++; if(seqOnlyWrong){wrong.delete(q.id);saveWrong()}}
+      else{wrong.add(q.id);saveWrong()}
+      show();
+    });
+    const redo=app.querySelector('#redo');
+    if(redo) redo.onclick=()=>{delete picks[q.id];perms.set(q.id,permFor(q,Math.floor(Math.random()*4)));show()};
+    app.querySelector('#prev').onclick=()=>go(i-1);
+    app.querySelector('#next').onclick=()=>{if(i<list.length-1)go(i+1);else{ if(posKey) save(posKey,0); seqDone()}};
+    app.querySelector('#list').onclick=()=>{panel=true;show()};
+    app.querySelector('#quit').onclick=seqDone;
+    if(panel){
+      const close=()=>{panel=false;show()};
+      app.querySelector('#pclose').onclick=close; app.querySelector('#bg').onclick=close;
+      app.querySelector('#p1').onclick=()=>go(0);
+      app.querySelector('#pclr').onclick=()=>{if(confirm('確定要清除所有題目的作答紀錄（綠色／紅色標示）嗎？錯題本不受影響。')){hist={};saveHist();show()}};
+      app.querySelectorAll('details[data-g]').forEach(d=>d.ontoggle=()=>{d.open?openG.add(d.dataset.g):openG.delete(d.dataset.g)});
+      app.querySelectorAll('.psheet .sheet button').forEach(b=>b.onclick=()=>go(idx.get(b.dataset.id)));
+      const c=app.querySelector('.psheet .cur'); if(c) c.scrollIntoView({block:'center'});
+    }
+  }
+  function seqDone(){
+    app.innerHTML=`<h2>練習結束</h2><div class="box"><p>本次作答 <b>${answered}</b> 題，答對 <b>${correct}</b> 題${answered?`（${Math.round(correct/answered*100)}%）`:''}。</p><p class="mu">答錯的題目已自動加入錯題本（目前 ${wrong.size} 題）。</p></div><div class="row"><button class="btn" id="h">回選單</button></div>`;
+    app.querySelector('#h').onclick=home;window.scrollTo(0,0);
+  }
+  show();
+}
+
+/* ---------- paper (20/40/60/80) & mock exam ---------- */
+let paperN=20, paperOnlyWrong=false;
+function paperSetup(){
+  const draw=()=>{
+    const pool=poolFromScope(paperOnlyWrong,false);
+    app.innerHTML=`<h2>組卷練習</h2>${scopeHTML()}
+    <div class="box"><div class="row"><b>題數</b>${[20,40,60,80].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${paperN===n}">${n} 題</button>`).join('')}</div>
+     <div class="row" style="margin-top:8px"><b>題目</b><button class="chip" data-w="0" aria-pressed="${!paperOnlyWrong}">全部題目</button><button class="chip" data-w="1" aria-pressed="${paperOnlyWrong}">只出錯題</button></div>
+     <p class="mu" style="margin:8px 0 0">從勾選範圍（共 ${pool.length} 題）隨機抽題${pool.length<paperN?`；範圍內不足 ${paperN} 題，將出全部 ${pool.length} 題`:''}。</p></div>
+    <div class="row"><button class="btn" id="go" ${pool.length?'':'disabled'}>開始作答</button><button class="btn sec" id="back">回選單</button></div>`;
+    bindScope(draw);
+    app.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{paperN=+b.dataset.n;draw()});
+    app.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{paperOnlyWrong=b.dataset.w==='1';draw()});
+    app.querySelector('#back').onclick=home;
+    app.querySelector('#go').onclick=()=>paperRun(shuffle(pool.slice()).slice(0,paperN),{title:'組卷練習',onlyWrong:paperOnlyWrong});
+  };
+  draw();window.scrollTo(0,0);
+}
+function alloc(total,keys){ // largest remainder by bank size
+  const sizes=keys.map(k=>byWp[k].filter(q=>!q.del).length),sum=sizes.reduce((a,b)=>a+b,0);
+  const raw=sizes.map(s=>s/sum*total),fl=raw.map(Math.floor);let left=total-fl.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,i])=>fl[i]++);
+  return fl;
+}
+function mockStart(){
+  const pk=WP.filter(w=>w.g==='pro').map(w=>w.k),ck=WP.filter(w=>w.g==='com').map(w=>w.k);
+  const pn=alloc(64,pk);
+  let list=[];
+  pk.forEach((k,i)=>list=list.concat(shuffle(byWp[k].filter(q=>!q.del)).slice(0,pn[i])));
+  ck.forEach(k=>list=list.concat(shuffle(byWp[k].filter(q=>!q.del)).slice(0,4)));
+  app.innerHTML=`<h2>正式模擬考</h2><div class="box">
+   <div class="stat">${pk.map((k,i)=>`<span>${WPMAP[k].c}：${WPMAP[k].n}</span><b>${pn[i]} 題</b>`).join('')}${ck.map(k=>`<span>共同科目 ${WPMAP[k].c} ${WPMAP[k].n}</span><b>4 題</b>`).join('')}</div>
+   <p>共 80 題單選，每題 1.25 分，答錯不倒扣；作答時間 100 分鐘，時間到自動交卷；60 分及格。</p></div>
+   <div class="row"><button class="btn" id="go">開始考試</button><button class="btn sec" id="back">回選單</button></div>`;
+  app.querySelector('#back').onclick=home;
+  app.querySelector('#go').onclick=()=>paperRun(list,{title:'正式模擬考',mock:true,secs:100*60});
+  window.scrollTo(0,0);
+}
+let timerId=null;function stopTimer(){if(timerId){clearInterval(timerId);timerId=null}}
+function paperRun(list,opt){
+  const perms=assignPerms(list); const picks={}; let i=0; let end=opt.secs?Date.now()+opt.secs*1000:0;
+  leaveGuard=true;
+  const fmt=s=>`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+  function tick(){const el=document.getElementById('timer');const s=Math.max(0,Math.round((end-Date.now())/1000));if(el){el.textContent=fmt(s);el.classList.toggle('warn',s<=300)}if(s<=0){stopTimer();alert('時間到，系統自動交卷。');submit()}}
+  if(end){stopTimer();timerId=setInterval(tick,1000)}
+  function show(){
+    const q=list[i],perm=perms.get(q.id),done=Object.keys(picks).length;
+    app.innerHTML=`<div class="bar"><div class="row"><span>${opt.title}　第 <b>${i+1}</b> / ${list.length} 題　<span class="mu">已答 ${done}</span></span>${end?`<span class="timer" id="timer"></span>`:''}<button class="chip" id="sub">交卷</button></div><div class="prog"><i style="width:${done/list.length*100}%"></i></div></div>
+    ${qHTML(q,i)}${optsHTML(q,perm,{pick:picks[q.id]==null?null:picks[q.id],reveal:false})}
+    <div class="nav"><button class="btn sec" id="prev" ${i?'':'disabled'}>上一題</button><button class="btn" id="next">${i<list.length-1?'下一題':'前往交卷'}</button></div>
+    <h3>答案卡</h3><div class="sheet">${list.map((x,j)=>`<button data-j="${j}" class="${picks[x.id]!=null?'done':''} ${j===i?'cur':''}">${j+1}</button>`).join('')}</div>`;
+    if(end) tick();
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{picks[q.id]=+b.dataset.pos;show()});
+    app.querySelector('#prev').onclick=()=>{i--;show();window.scrollTo(0,0)};
+    app.querySelector('#next').onclick=()=>{if(i<list.length-1){i++;show();window.scrollTo(0,0)}else ask()};
+    app.querySelector('#sub').onclick=ask;
+    app.querySelectorAll('.sheet button').forEach(b=>b.onclick=()=>{i=+b.dataset.j;show();window.scrollTo(0,0)});
+  }
+  function ask(){const left=list.length-Object.keys(picks).length;if(confirm(left?`還有 ${left} 題未作答，確定要交卷嗎？`:'確定要交卷嗎？')) submit()}
+  function submit(){
+    stopTimer();leaveGuard=null;
+    let ok=0;
+    list.forEach(q=>{const p=picks[q.id],perm=perms.get(q.id);
+      if(p!=null&&perm[p]===q.a-1){ok++; hist[q.id]=1; if(opt.onlyWrong){wrong.delete(q.id)}}
+      else{wrong.add(q.id); if(p!=null) hist[q.id]=0;}});
+    saveWrong();saveHist();
+    const score=opt.mock?ok*1.25:Math.round(ok/list.length*1000)/10;
+    const pass=score>=60;
+    let filt='all';
+    const per={};list.forEach(q=>{const p=picks[q.id];const r=per[q.wp]=per[q.wp]||[0,0];r[1]++;if(p!=null&&perms.get(q.id)[p]===q.a-1)r[0]++});
+    function render(){
+      const show=list.map((q,j)=>[q,j]).filter(([q])=>{const p=picks[q.id];const isOk=p!=null&&perms.get(q.id)[p]===q.a-1;return filt==='all'||!isOk});
+      app.innerHTML=`<h2>${opt.title}成績</h2><div class="box">
+        <div class="score ${pass?'pass':'fail'}">${score} 分　${pass?'及格':'不及格'}</div>
+        <p>答對 <b>${ok}</b> / ${list.length} 題${opt.mock?'（每題 1.25 分）':'（換算百分制）'}。答錯與未答的題目已加入錯題本。</p>
+        <div class="stat">${Object.keys(per).sort((a,b)=>WP.findIndex(w=>w.k===a)-WP.findIndex(w=>w.k===b)).map(k=>`<span>${WPMAP[k].g==='pro'?WPMAP[k].c:'共同 '+WPMAP[k].c}　${WPMAP[k].n}</span><b>${per[k][0]} / ${per[k][1]}</b>`).join('')}</div></div>
+        <div class="row"><button class="chip" data-f="all" aria-pressed="${filt==='all'}">全部詳解</button><button class="chip" data-f="ng" aria-pressed="${filt==='ng'}">只看錯題</button><button class="btn sec" id="h">回選單</button></div>
+        ${show.map(([q,j])=>{const perm=perms.get(q.id),p=picks[q.id];return `<div class="rev">${qHTML(q,j)}${optsHTML(q,perm,{pick:p==null?null:p,reveal:true})}${expHTML(q,perm,p==null?null:p)}</div>`}).join('')||'<p class="mu">全部答對，沒有錯題！</p>'}
+        <div class="row" style="margin-top:20px"><button class="btn" id="h2">回選單</button></div>`;
+      app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;render()});
+      app.querySelector('#h').onclick=home;app.querySelector('#h2').onclick=home;
+    }
+    render();window.scrollTo(0,0);
+  }
+  show();window.scrollTo(0,0);
+}
+
+/* ---------- wrong book ---------- */
+function wrongBook(){
+  const ids=[...wrong].filter(id=>QID[id]);
+  const cnt={};ids.forEach(id=>{const k=QID[id].wp;cnt[k]=(cnt[k]||0)+1});
+  app.innerHTML=`<h2>錯題本</h2><div class="box">${ids.length?`<p>目前共有 <b>${ids.length}</b> 題錯題：</p><div class="stat">${WP.filter(w=>cnt[w.k]).map(w=>`<span>${w.g==='pro'?w.c:'共同 '+w.c}　${w.n}</span><b>${cnt[w.k]} 題</b>`).join('')}</div>`:'<p>目前沒有錯題。</p>'}
+   <p class="mu">答錯的題目會自動加入；在「只練錯題」模式答對後會自動移除。</p></div>
+   <div class="row"><button class="btn" id="p" ${ids.length?'':'disabled'}>逐題重練錯題</button><button class="btn sec" id="c" ${ids.length?'':'disabled'}>清空錯題本</button><button class="btn sec" id="h">回選單</button></div>`;
+  app.querySelector('#p').onclick=()=>{seqOnlyWrong=true;seqRun(shuffle(ids.map(id=>QID[id])),0,null);};
+  // note: seqRun with seqOnlyWrong=true removes items answered correctly
+  app.querySelector('#c').onclick=()=>{if(confirm('確定要清空錯題本嗎？')){wrong.clear();saveWrong();wrongBook()}};
+  app.querySelector('#h').onclick=home;window.scrollTo(0,0);
+}
+
+home();
+})();
+</script>
+</body>
+</html>

@@ -25,6 +25,7 @@
 | 單元 | 網址 |
 |---|---|
 | 14500機器腳踏車丙級（學科題庫練習） | https://leoliuzz99.github.io/auto-teaching/quiz/motorcycle-c/ |
+| 02000汽車修護丙級（學科題庫練習） | https://leoliuzz99.github.io/auto-teaching/quiz/automobile-c/ |
 
 題目與答案取自技能檢定中心公告之學科測試參考資料；詳解由 AI 撰寫，僅供參考。
 
