@@ -77,6 +77,17 @@ td:first-child{text-align:left}
 .pass{color:var(--ok)} .fail{color:var(--ng)}
 .rev{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
 .stat{display:grid;gap:4px;grid-template-columns:1fr auto;font-size:15px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:8px max(10px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.bnav .btn{padding:11px 6px;font-size:16px}
+body:has(.bnav) main{padding-bottom:110px}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:30}
+.psheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:78vh;overflow-y:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:14px max(14px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px));max-width:860px;margin:0 auto}
+.psheet .ph{justify-content:space-between;margin-bottom:8px}
+.psheet details{border-top:1px solid var(--line);padding:8px 0}
+.psheet summary{cursor:pointer;font-weight:700}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin:0 2px 0 6px;background:var(--bg)}
+.lg.ok{background:var(--okbg);border-color:var(--ok)} .lg.ng{background:var(--ngbg);border-color:var(--ng)}
+.sheet button.cur{outline:3px solid var(--ac);outline-offset:1px;font-weight:900}
 footer{color:var(--mu);font-size:13px;margin-top:30px}
 sub,sup{font-size:.72em}
 </style>
@@ -103,6 +114,8 @@ function load(k,d){try{const v=localStorage.getItem(KEY+k);return v?JSON.parse(v
 function save(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}
 let wrong=new Set(load('wrong',[]));
 function saveWrong(){save('wrong',[...wrong])}
+let hist=load('hist',{});
+function saveHist(){save('hist',hist)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const same=(a,b)=>a.every((v,i)=>v===b[i]);
@@ -218,7 +231,7 @@ function seqSetup(){
       let list=pool.slice(); if(seqOrder==='rnd') shuffle(list);
       const posKey='pos:'+[...scope].sort().join(',')+(seqOnlyWrong?':w':'');
       let start=0;
-      if(seqOrder==='seq'&&!seqOnlyWrong){const p=load(posKey,0); if(p>0&&p<list.length&&confirm(`上次練到第 ${p+1} 題，要從那裡繼續嗎？`)) start=p;}
+      if(seqOrder==='seq'&&!seqOnlyWrong){const p=load(posKey,0); if(p>0&&p<list.length) start=p;}
       seqRun(list,start,seqOrder==='seq'&&!seqOnlyWrong?posKey:null);
     };
   };
@@ -226,23 +239,53 @@ function seqSetup(){
 }
 function seqRun(list,start,posKey){
   const perms=assignPerms(list);
-  let i=start,correct=0,answered=0;
+  let i=start,correct=0,answered=0,panel=false;
   const picks={};
+  const idx=new Map(list.map((q,j)=>[q.id,j]));
+  const groups=WP.map(w=>[w,list.filter(q=>q.wp===w.k).sort((x,y)=>x.n-y.n)]).filter(g=>g[1].length);
+  const openG=new Set();
+  function cls(q){const r=hist[q.id];return (r===1?'ok':r===0?'ng':'')+(q===list[i]?' cur':'')}
+  function panelHTML(){
+    const cur=list[i];openG.add(cur.wp);
+    return `<div class="sheetbg" id="bg"></div><div class="psheet" role="dialog" aria-label="題目列表">
+     <div class="row ph"><b>題目列表</b><span class="mu" style="font-size:13px"><i class="lg ok"></i>答對 <i class="lg ng"></i>答錯 <i class="lg"></i>未做</span><button class="chip" id="pclose">✕ 關閉</button></div>
+     <div class="row" style="margin-bottom:8px"><button class="chip" id="p1">從第 1 題開始</button><button class="chip" id="pclr">清除作答紀錄</button></div>
+     ${groups.map(([w,qs])=>{const done=qs.filter(q=>hist[q.id]!=null).length;return `<details data-g="${w.k}" ${openG.has(w.k)?'open':''}><summary>${w.g==='pro'?w.c+'：'+w.n:'共同科目 '+w.c+' '+w.n}<span class="mu">（已做 ${done} / ${qs.length}）</span></summary>
+       <div class="sheet">${qs.map(q=>`<button data-id="${q.id}" class="${cls(q)}">${q.n}</button>`).join('')}</div></details>`}).join('')}
+    </div>`;
+  }
+  function go(j){i=j;panel=false;show();window.scrollTo(0,app.getBoundingClientRect().top+window.scrollY-8)}
   function show(){
     const q=list[i],perm=perms.get(q.id),pk=picks[q.id];
     if(posKey) save(posKey,i);
+    const prev=hist[q.id];
     app.innerHTML=`<div class="bar"><div class="row"><span>第 <b>${i+1}</b> / ${list.length} 題</span><span class="mu">本次答對 ${correct} / ${answered}</span><button class="chip" id="quit">結束</button></div><div class="prog"><i style="width:${(i+1)/list.length*100}%"></i></div></div>
-    ${qHTML(q)}${optsHTML(q,perm,{pick:pk==null?null:pk,reveal:pk!=null})}${pk!=null?expHTML(q,perm,pk):''}
-    <div class="nav"><button class="btn sec" id="prev" ${i?'':'disabled'}>上一題</button><button class="btn" id="next">${i<list.length-1?'下一題':'完成'}</button></div>`;
-    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    ${qHTML(q)}${pk==null&&prev!=null?`<p class="mu" style="margin:0 0 8px">上次作答：${prev===1?'答對':'答錯'}</p>`:''}
+    ${optsHTML(q,perm,{pick:pk==null?null:pk,reveal:pk!=null})}${pk!=null?expHTML(q,perm,pk)+'<div class="row" style="margin-top:10px"><button class="btn sec" id="redo">重新作答</button></div>':''}
+    <div class="bnav"><button class="btn sec" id="prev" ${i?'':'disabled'}>◀ 上一題</button><button class="btn sec" id="list">📋 題目列表</button><button class="btn" id="next">${i<list.length-1?'下一題 ▶':'完成'}</button></div>
+    ${panel?panelHTML():''}`;
+    app.querySelectorAll('.opts .opt').forEach(b=>b.onclick=()=>{
       const pos=+b.dataset.pos; picks[q.id]=pos; answered++;
-      if(perm[pos]===q.a-1){correct++; if(seqOnlyWrong){wrong.delete(q.id);saveWrong()}}
+      const ok=perm[pos]===q.a-1; hist[q.id]=ok?1:0; saveHist();
+      if(ok){correct++; if(seqOnlyWrong){wrong.delete(q.id);saveWrong()}}
       else{wrong.add(q.id);saveWrong()}
       show();
     });
-    app.querySelector('#prev').onclick=()=>{i--;show();window.scrollTo(0,0)};
-    app.querySelector('#next').onclick=()=>{if(i<list.length-1){i++;show();window.scrollTo(0,0)}else{ if(posKey) save(posKey,0); seqDone()}};
+    const redo=app.querySelector('#redo');
+    if(redo) redo.onclick=()=>{delete picks[q.id];perms.set(q.id,permFor(q,Math.floor(Math.random()*4)));show()};
+    app.querySelector('#prev').onclick=()=>go(i-1);
+    app.querySelector('#next').onclick=()=>{if(i<list.length-1)go(i+1);else{ if(posKey) save(posKey,0); seqDone()}};
+    app.querySelector('#list').onclick=()=>{panel=true;show()};
     app.querySelector('#quit').onclick=seqDone;
+    if(panel){
+      const close=()=>{panel=false;show()};
+      app.querySelector('#pclose').onclick=close; app.querySelector('#bg').onclick=close;
+      app.querySelector('#p1').onclick=()=>go(0);
+      app.querySelector('#pclr').onclick=()=>{if(confirm('確定要清除所有題目的作答紀錄（綠色／紅色標示）嗎？錯題本不受影響。')){hist={};saveHist();show()}};
+      app.querySelectorAll('details[data-g]').forEach(d=>d.ontoggle=()=>{d.open?openG.add(d.dataset.g):openG.delete(d.dataset.g)});
+      app.querySelectorAll('.psheet .sheet button').forEach(b=>b.onclick=()=>go(idx.get(b.dataset.id)));
+      const c=app.querySelector('.psheet .cur'); if(c) c.scrollIntoView({block:'center'});
+    }
   }
   function seqDone(){
     app.innerHTML=`<h2>練習結束</h2><div class="box"><p>本次作答 <b>${answered}</b> 題，答對 <b>${correct}</b> 題${answered?`（${Math.round(correct/answered*100)}%）`:''}。</p><p class="mu">答錯的題目已自動加入錯題本（目前 ${wrong.size} 題）。</p></div><div class="row"><button class="btn" id="h">回選單</button></div>`;
@@ -314,9 +357,9 @@ function paperRun(list,opt){
     stopTimer();leaveGuard=null;
     let ok=0;
     list.forEach(q=>{const p=picks[q.id],perm=perms.get(q.id);
-      if(p!=null&&perm[p]===q.a-1){ok++; if(opt.onlyWrong){wrong.delete(q.id)}}
-      else wrong.add(q.id);});
-    saveWrong();
+      if(p!=null&&perm[p]===q.a-1){ok++; hist[q.id]=1; if(opt.onlyWrong){wrong.delete(q.id)}}
+      else{wrong.add(q.id); if(p!=null) hist[q.id]=0;}});
+    saveWrong();saveHist();
     const score=opt.mock?ok*1.25:Math.round(ok/list.length*1000)/10;
     const pass=score>=60;
     let filt='all';
