@@ -145,7 +145,7 @@ svg text{font-family:inherit}
 const $=id=>document.getElementById(id);
 const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ex=Math.exp, PI=Math.PI;
-let sysK='pt',S,t=0,cyc=0,play=true,rpm=2000,pick='mag',run=true,kill=false,mgt='lv',det=false,last=0,CO={};
+let sysK='pt',S,t=0,cyc=0,play=true,rpm=2000,pick='mag',run=true,kill=false,eng=1,engC=1,mgt='lv',det=false,last=0,CO={};
 const fr=()=>(rpm-600)/5400;
 /* ---------- svg helpers ---------- */
 let FQ=[];
@@ -360,7 +360,7 @@ SYS.mg={name:'磁電機',
   FLOW('pA',`M230 245V175V110H${T}V${y0+28}H${P}V${y0+225}H${T}V420`,'lv');FLOW('pB',`M${T} 420V470H440L352 470H330V548H262V262H230V245`,'lv');
   FLOW('pK',`M${T} 420V470H580V524V548H262V262H230V245`,'lv');FLOW('pC',`M${T} 420V470H470V494`,'lv');
   FLOW('sec',`M${T} ${y0+236}H${S}V${y0+28}H${tw}V144V100H850V239`,'hv');FLOW('hr',`M${T} ${y0+236}V470H470V548H870V225H858V247H852`,'hv');return s},
- state(t){const f=fr(),A=.4+.6*f,tc=.62,u=(t-.12+1)%1,c=t>=.12&&t<tc,dt=t-tc;
+ state(t){const f=fr(),A=(.4+.6*f)*eng,tc=.62,u=(t-.12+1)%1,c=t>=.12&&t<tc,dt=t-tc;
   const e=Math.sin(2*PI*u)*A;
   let i,v1=0,v2,spk=0;
   if(kill){i=A*(1-Math.cos(2*PI*u))/2;v2=.4*A*Math.sin(2*PI*u)}
@@ -368,15 +368,15 @@ SYS.mg={name:'磁電機',
   const flowsOn=kill?{pA:i,pB:c?i*.5:0,pK:c?i*.5:i}:{pA:c?i:(t>=tc&&dt<.03?i+.3:0),pB:c?i:0,pC:t>=tc&&dt<.035?1-dt/.035:0};
   return{c,i,e,B:i,v1,v2,spk,pol:mgt=='hv'?0:1,emfV:spk?Math.abs(v1):0,
    fl:{...flowsOn,sec:spk?1:0,hr:spk?1:0},
-   ann:{aI:i>.03?`一次電流 ${Math.round(i*100)} % ↓`:'',aV1:'',aV2:spk?`高壓線圈互感應 ${kv(v2)}`:kill?'電流未被切斷 → 不跳火':'',aSp:spk?(mgt=='hv'&&det?'⚡ 由安全間隙跳火':'⚡ 跳火（中心電極為 −）'):''},
-   cards:[['磁電機輸出',e>.03?'正半波 ＋':e<-.03?'負半波 －':'0','mut'],['白金接點',c?'閉合':'張開',c?'gd':'pos'],['熄火開關',kill?'ON（低壓搭鐵）':'OFF',kill?'pos':''],['一次電流',Math.round(i*100)+' %','lv'],['磁場強度',Math.round(i*100)+' %','fld'],['二次（高壓）電壓',kill?'不跳火':kv(v2),'hv']]}},
+   ann:{aI:i>.03?`一次電流 ${Math.round(i*100)} % ↓`:'',aV1:'',aV2:spk?`高壓線圈互感應 ${kv(v2)}`:kill?(eng>0?'電流未被切斷 → 不跳火':'引擎停止 → 磁電機不發電'):'',aSp:spk?(mgt=='hv'&&det?'⚡ 由安全間隙跳火':'⚡ 跳火（中心電極為 −）'):''},
+   cards:[['磁電機輸出',e>.03?'正半波 ＋':e<-.03?'負半波 －':'0','mut'],['白金接點',c?'閉合':'張開',c?'gd':'pos'],['熄火開關',kill?'ON（搭鐵）':'OFF',kill?'pos':''],['引擎轉速',eng<.01?'0（已停止）':Math.round(rpm*eng)+' rpm'+(kill?' ↓':eng<1?' ↑':''),eng<1?'pos':''],['一次電流',Math.round(i*100)+' %','lv'],['磁場強度',Math.round(i*100)+' %','fld'],['二次（高壓）電壓',kill?'不跳火':kv(v2),'hv']]}},
  apply(s){$('fw').setAttribute('transform',`rotate(${-(360*(cyc+t)-93.2)} 110 300)`);$('cam').setAttribute('transform',`rotate(${-(90+360*(cyc+t-.87))} 395 505)`);
   $('arm').setAttribute('transform',`rotate(${s.c?0:5} 440 470)`);$('ks').setAttribute('d',kill?'M580 524V490':'M580 524L598 494');$('ksT').textContent=kill?'ON：低壓線路搭鐵':'';
   const o=s.fl.pC>0?1:0;$('cPp').style.opacity=$('cPn').style.opacity=o;const g=mgt=='hv'&&det;sparkJ(g?0:s.spk,0);
   if($('sgS')){$('sgS').style.opacity=g&&s.spk?1:0;$('sgG').style.opacity=g?s.spk*.55:0}},
  series:[['磁電機輸出電壓','--mut',s=>s.e],['一次電流','--lv',s=>s.i],['二次電壓','--hv',s=>s.v2/25]],
- facts:['磁電機點火系統利用磁電機感應的電壓直接供應點火線圈產生高壓電，不使用電瓶，其他機件與電瓶點火系統相同（圖 6-27）。','依供應電壓高低分為低壓感應式與高壓感應式兩種；可用上方按鈕切換圖 6-27／圖 6-28。','低壓感應式：磁電機內一組線圈產生交流電壓供給點火線圈的低壓線圈，低壓電流達最大值瞬間白金打開，切斷電流使高壓線圈產生高壓電。','高壓感應式：磁電機內裝低壓線圈及高壓線圈兩組；設安全間隙（比火星塞間隙大 0.2～0.4 mm），高壓線斷路或脫落時由安全間隙跳火構成迴路，以免點火線圈燒壞（圖 6-28）。','熄火方式：磁電機點火系統是將低壓線路搭鐵；電瓶點火系統是將低壓線路斷路。','與電瓶點火系統比較：電瓶電力不足時只要能搖轉引擎即可發動；低速時電瓶點火較佳、中高速時磁電機較佳；轉速愈快能供電壓愈高；構造較簡單。'],
- note:'勾選「熄火開關 ON」可看熄火原理：低壓線路直接搭鐵，白金張開也切不斷電流，磁場不會突然消失，所以不跳火。電流落後電壓、在白金張開前達最大值，是依線圈自感應示意。'};
+ facts:['磁電機點火系統利用磁電機感應的電壓直接供應點火線圈產生高壓電，不使用電瓶，其他機件與電瓶點火系統相同（圖 6-27）。','依供應電壓高低分為低壓感應式與高壓感應式兩種；可用上方按鈕切換圖 6-27／圖 6-28。','低壓感應式：磁電機內一組線圈產生交流電壓供給點火線圈的低壓線圈，低壓電流達最大值瞬間白金打開，切斷電流使高壓線圈產生高壓電。','高壓感應式：磁電機內裝低壓線圈及高壓線圈兩組；設安全間隙（比火星塞間隙大 0.2～0.4 mm），高壓線斷路或脫落時由安全間隙跳火構成迴路，以免點火線圈燒壞（圖 6-28）。','熄火方式：磁電機點火系統是將低壓線路搭鐵；電瓶點火系統是將低壓線路斷路。不跳火後引擎停止，磁電機由引擎帶動，也隨之停止發電。','與電瓶點火系統比較：電瓶電力不足時只要能搖轉引擎即可發動；低速時電瓶點火較佳、中高速時磁電機較佳；轉速愈快能供電壓愈高；構造較簡單。'],
+ note:'勾選「熄火開關 ON」可看熄火原理：低壓線路直接搭鐵，白金張開也切不斷電流，磁場不會突然消失，所以不跳火；接著引擎靠慣性減速到停止，磁電機也不再發電（減速過程為示意）。取消勾選則模擬踩發動桿重新發動。電流落後電壓、在白金張開前達最大值，是依線圈自感應示意。'};
 SYS.ac={name:'AC-CDI',
  phases:()=>[
  {b:[[0,.40]],rep:.15,t:'① 主線圈正半波 → 整流 → 主電容器充電',s:'主線圈 AC 300～400V 經二極體整流，對主電容器充電（左＋右－）；充電電流也經低壓線圈搭鐵，但電流小、變化慢，不會跳火。',
@@ -516,24 +516,25 @@ function render(dtR){const s=S.state(t),sp=S.state((t-.004+1)%1);if(s.spk&&(sysK
  ['aI','aV1'].forEach(k=>$(k)&&$(k).setAttribute('class','an lv'));$('aV1')&&$('aV1').setAttribute('class','an '+(sysK=='ac'||sysK=='dc'?'fd':'sg'));$('aV2')&&$('aV2').setAttribute('class','an hv');$('aSp')&&$('aSp').setAttribute('class','an rd');
  S.apply(s);
  $('cards').innerHTML=s.cards.map(([l,v,c])=>`<div class="card"><i>${l}</i><b style="${c?`color:var(--${c=='mut'?'fg':c})`:''}">${v}</b></div>`).join('');
- let k=curPh();const P=sysK=='mg'&&kill?{t:'熄火開關 ON：低壓線路搭鐵 → 不跳火',s:'熄火開關把低壓線路直接搭鐵，白金張開時電流仍經熄火開關流通，磁場不會突然消失，高壓線圈感應不到高壓，引擎熄火。',d:'磁電機點火系統的熄火方式是將低壓線路搭鐵（電瓶點火系統則是將低壓線路斷路）。熄火開關 ON 時，低壓電流經熄火開關直接搭鐵，白金張開也切不斷電流，磁場只隨磁電機交流電壓慢慢變化，高壓線圈感應的電壓太低，火星塞不跳火，引擎熄火。'}:k<0?{t:'② 點火開關 ON、引擎未運轉',s:'SCR 斷路，主電容器已充入 DC 300～400V 待命；信號產生器沒有脈衝，不會跳火。',d:'點火開關 ON、引擎未運轉時，SCR 在斷路狀態，主電容器充入 DC 300～400V 的直流電待命。引擎一轉動，磁波線圈產生正脈衝，SCR 才會導通放電。'}:PH[k];
+ let k=curPh();const P=sysK=='mg'&&!kill&&eng<1?{t:'取消熄火 → 重新發動',s:'熄火開關 OFF 後，要踩發動桿（或搖轉引擎）帶動飛輪，磁電機才會再發電，白金張開時才能跳火；不需要電瓶。',d:'引擎停止後，磁電機也停止，即使把熄火開關切回 OFF 也不會自己發動。必須踩發動桿或搖轉引擎，使飛輪轉動，磁電機感應電壓，白金張開時高壓線圈才會產生高壓電跳火。課本提到：磁電機點火系統不用電瓶供電，電瓶電力不足時，只要能順利搖轉引擎即可發動。'}:sysK=='mg'&&kill&&eng<.01?{t:'引擎已熄火：飛輪停止，磁電機不再發電',s:'飛輪停止轉動，磁電機線圈沒有磁通變化，不再感應電壓；低壓、高壓都沒有電，也就沒有電流經熄火開關搭鐵。',d:'熄火開關使火星塞不跳火後，汽缸不再燃燒做功，引擎靠飛輪慣性轉幾圈後停止。磁電機是由引擎帶動的發電機，引擎一停，飛輪上的磁鐵不再轉動，線圈內沒有磁通變化，就不會再感應電壓。要再發動，須把熄火開關切回 OFF，再踩發動桿或搖轉引擎。'}:sysK=='mg'&&kill?{t:'熄火開關 ON：低壓線路搭鐵 → 不跳火 → 引擎減速',s:'熄火開關把低壓線路直接搭鐵，白金張開也切不斷電流，不跳火；汽缸不再做功，飛輪靠慣性轉動，轉速與磁電機發電逐漸下降。',d:'磁電機點火系統的熄火方式是將低壓線路搭鐵（電瓶點火系統則是將低壓線路斷路）。熄火開關 ON 時，低壓電流經熄火開關直接搭鐵，白金張開也切不斷電流，磁場只隨磁電機交流電壓慢慢變化，高壓線圈感應的電壓太低，火星塞不跳火。汽缸不再燃燒做功，飛輪只靠慣性轉動，轉速逐漸下降，磁電機的感應電壓也跟著變小，直到引擎停止。'}:k<0?{t:'② 點火開關 ON、引擎未運轉',s:'SCR 斷路，主電容器已充入 DC 300～400V 待命；信號產生器沒有脈衝，不會跳火。',d:'點火開關 ON、引擎未運轉時，SCR 在斷路狀態，主電容器充入 DC 300～400V 的直流電待命。引擎一轉動，磁波線圈產生正脈衝，SCR 才會導通放電。'}:PH[k];
  $('capT').textContent=P.t;$('capD').textContent=P.s;$('pt').textContent=P.t;$('pd').textContent=P.d;
  [...$('phb').children].forEach((b,i)=>b.classList.toggle('on',i==k));[...$('pl').children].forEach((b,i)=>b.classList.toggle('on',i==k));
  const cu=$('cur');cu.setAttribute('x1',60+t*920);cu.setAttribute('x2',60+t*920);cu.style.opacity=k<0?0:1;
  if(document.activeElement!==$('pos'))$('pos').value=Math.round(t*1000)}
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
- if(play&&!(sysK=='dc'&&!run)){let v=$('spd').value/100;const k=curPh();if($('slow').checked&&k>=0&&PH[k].fast)v*=.2;t+=dt*v;if(t>=1){t-=1;cyc++}}
+ if(sysK=='mg'&&play){const vb=$('spd').value/100;if(kill)eng=eng-dt*vb*.4<.03?0:eng-dt*vb*.4;else if(eng<1)eng=Math.min(1,eng+dt*Math.max(.25,vb*1.2));if(Math.abs(eng-engC)>.04||(eng!==engC&&(eng==0||eng==1))){engC=eng;chart()}}
+ if(play&&!(sysK=='dc'&&!run)){let v=$('spd').value/100;const k=curPh();if($('slow').checked&&k>=0&&PH[k].fast)v*=.2;if(sysK=='mg')v*=eng;t+=dt*v;if(t>=1){t-=1;cyc++}}
  render(dt);requestAnimationFrame(loop)}
 const setPlay=p=>{play=p;$('bp').textContent=p?'⏸ 暫停':'▶ 播放'};
 function go(k){if(sysK=='dc'&&!run)return;k=(k+PH.length)%PH.length;t=PH[k].rep;setPlay(false)}
 $('tabs').innerHTML=Object.keys(SYS).map(k=>`<button data-k="${k}">${SYS[k].name}點火系統</button>`).join('');
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){sysK=b.dataset.k;t=0;cyc=0;build();setPlay(true)}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){sysK=b.dataset.k;t=0;cyc=0;if(!kill)eng=engC=1;build();setPlay(true)}};
 $('phb').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};
 $('pl').onclick=e=>{const b=e.target.closest('li');if(b)go(+b.dataset.i)};
 $('bp').onclick=()=>setPlay(!play);
 $('bnext').onclick=()=>go(Math.max(0,curPh())+1);$('bprev').onclick=()=>go(Math.max(0,curPh())-1);
 $('pos').oninput=e=>{t=Math.min(e.target.value/1000,.999);setPlay(false)};
-$('opt').oninput=e=>{const x=e.target;if(x.id=='rpm'){rpm=+x.value;$('rpv').textContent=rpm+' rpm';rebuildPhases();chart()}if(x.id=='run'){run=x.checked}if(x.id=='kill'){kill=x.checked;chart()}if(x.id=='det'){det=x.checked;build()}};
+$('opt').oninput=e=>{const x=e.target;if(x.id=='rpm'){rpm=+x.value;$('rpv').textContent=rpm+' rpm';rebuildPhases();chart()}if(x.id=='run'){run=x.checked}if(x.id=='kill'){kill=x.checked;if(kill)setPlay(true);chart()}if(x.id=='det'){det=x.checked;build()}};
 $('opt').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.p){pick=b.dataset.p;build()}if(b&&b.dataset.m){mgt=b.dataset.m;build()}};
 $('cleg').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const i=+b.dataset.i;hlS=(i==hlS)?-1:i;hlApply()};
 $('ch').onclick=e=>{const r=$('ch').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1000;t=cl((x-60)/920,0,.999);setPlay(false)};
