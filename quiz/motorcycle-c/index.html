@@ -87,6 +87,8 @@ body:has(.bnav) main{padding-bottom:110px}
 .psheet summary{cursor:pointer;font-weight:700}
 .lg{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin:0 2px 0 6px;background:var(--bg)}
 .lg.ok{background:var(--okbg);border-color:var(--ok)} .lg.ng{background:var(--ngbg);border-color:var(--ng)}
+.sheet button.rd{position:relative}.sheet button.rd::after{content:'';position:absolute;top:3px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--mu)}
+.lg.rd{position:relative}.lg.rd::after{content:'';position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--mu)}
 .sheet button.cur{outline:3px solid var(--ac);outline-offset:1px;font-weight:900}
 footer{color:var(--mu);font-size:13px;margin-top:30px}
 sub,sup{font-size:.72em}
@@ -122,6 +124,7 @@ let wrong=new Set(load('wrong',[]));
 function saveWrong(){save('wrong',[...wrong])}
 let hist=load('hist',{});
 function saveHist(){save('hist',hist)}
+let readSet=new Set(load('read',[]));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const same=(a,b)=>a.every((v,i)=>v===b[i]);
@@ -219,6 +222,7 @@ window.addEventListener('beforeunload',e=>{if(leaveGuard){e.preventDefault();e.r
 function home(){
   leaveGuard=null;stopTimer();
   app.innerHTML=`<h2>選擇練習方式</h2><div class="modes">
+   <button class="mode" data-go="browse"><b>題庫瀏覽</b><span>直接看答案與詳解，不用作答</span></button>
    <button class="mode" data-go="seq"><b>逐題練習</b><span>一題一題作答，選完立刻公布答案與詳解</span></button>
    <button class="mode" data-go="paper"><b>組卷練習</b><span>20／40／60／80 題，做完一起公布答案與詳解</span></button>
    <button class="mode" data-go="mock"><b>正式模擬考</b><span>80 題（專業 64＋共同 16），100 分鐘，60 分及格</span></button>
@@ -226,22 +230,22 @@ function home(){
   </div>
   <p class="mu">每次出題都會重新打亂選項順序（數值依大小排列的題目除外），正確答案平均分布在 ①～④，請記內容，不要背號碼。錯題紀錄只存在這台裝置的瀏覽器中。</p>
   <footer>題目與答案：勞動部勞動力發展署技能檢定中心公告之學科測試參考資料（14500 機器腳踏車修護丙級、90006～90009 共同科目）。詳解由 AI 撰寫，僅供參考。</footer>`;
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({seq:seqSetup,paper:paperSetup,mock:mockStart,wrong:wrongBook})[b.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({browse:()=>seqSetup(true),seq:()=>seqSetup(false),paper:paperSetup,mock:mockStart,wrong:wrongBook})[b.dataset.go]());
   window.scrollTo(0,0);
 }
 
 /* ---------- sequential (one by one) ---------- */
 let seqOrder='seq', seqOnlyWrong=false;
-function seqSetup(){
+function seqSetup(browse){
   const draw=keep=>{
     const pool=poolFromScope(seqOnlyWrong,true);
-    app.innerHTML=`<h2>逐題練習</h2>${scopeHTML()}
+    app.innerHTML=`<h2>${browse?'題庫瀏覽':'逐題練習'}</h2>${browse?'<p class="mu">直接顯示正確答案與詳解，選項為官方原順序；瀏覽不影響錯題本與作答紀錄。</p>':''}${scopeHTML()}
     <div class="box"><div class="row"><b>出題順序</b>
       <button class="chip" data-ord="seq" aria-pressed="${seqOrder==='seq'}">照題庫順序</button>
       <button class="chip" data-ord="rnd" aria-pressed="${seqOrder==='rnd'}">隨機</button></div>
       <div class="row" style="margin-top:8px"><b>題目</b>
       <button class="chip" data-w="0" aria-pressed="${!seqOnlyWrong}">全部題目</button>
-      <button class="chip" data-w="1" aria-pressed="${seqOnlyWrong}">只練錯題</button></div></div>
+      <button class="chip" data-w="1" aria-pressed="${seqOnlyWrong}">${browse?'只看錯題':'只練錯題'}</button></div></div>
     <div class="row"><button class="btn" id="go" ${pool.length?'':'disabled'}>開始（共 ${pool.length} 題）</button><button class="btn sec" id="back">回選單</button></div>`;
     bindScope(draw);
     app.querySelectorAll('[data-ord]').forEach(b=>b.onclick=()=>{seqOrder=b.dataset.ord;draw()});
@@ -249,26 +253,26 @@ function seqSetup(){
     app.querySelector('#back').onclick=home;
     app.querySelector('#go').onclick=()=>{
       let list=pool.slice(); if(seqOrder==='rnd') shuffle(list);
-      const posKey='pos:'+[...scope].sort().join(',')+(seqOnlyWrong?':w':'');
+      const posKey=(browse?'bpos:':'pos:')+[...scope].sort().join(',')+(seqOnlyWrong?':w':'');
       let start=0;
       if(seqOrder==='seq'&&!seqOnlyWrong){const p=load(posKey,0); if(p>0&&p<list.length) start=p;}
-      seqRun(list,start,seqOrder==='seq'&&!seqOnlyWrong?posKey:null);
+      seqRun(list,start,seqOrder==='seq'&&!seqOnlyWrong?posKey:null,browse);
     };
   };
   draw();window.scrollTo(0,0);
 }
-function seqRun(list,start,posKey){
-  const perms=assignPerms(list);
+function seqRun(list,start,posKey,browse){
+  const perms=browse?new Map(list.map(q=>[q.id,[0,1,2,3]])):assignPerms(list);
   let i=start,correct=0,answered=0,panel=false;
-  const picks={};
+  const picks={};const seen=new Set();
   const idx=new Map(list.map((q,j)=>[q.id,j]));
   const groups=WP.map(w=>[w,list.filter(q=>q.wp===w.k).sort((x,y)=>x.n-y.n)]).filter(g=>g[1].length);
   const openG=new Set();
-  function cls(q){const r=hist[q.id];return (r===1?'ok':r===0?'ng':'')+(q===list[i]?' cur':'')}
+  function cls(q){const r=hist[q.id];return (r===1?'ok':r===0?'ng':'')+(readSet.has(q.id)?' rd':'')+(q===list[i]?' cur':'')}
   function panelHTML(){
     const cur=list[i];openG.add(cur.wp);
     return `<div class="sheetbg" id="bg"></div><div class="psheet" role="dialog" aria-label="題目列表">
-     <div class="row ph"><b>題目列表</b><span class="mu" style="font-size:13px"><i class="lg ok"></i>答對 <i class="lg ng"></i>答錯 <i class="lg"></i>未做</span><button class="chip" id="pclose">✕ 關閉</button></div>
+     <div class="row ph"><b>題目列表</b><span class="mu" style="font-size:13px"><i class="lg ok"></i>答對 <i class="lg ng"></i>答錯 <i class="lg"></i>未做 <i class="lg rd"></i>已讀</span><button class="chip" id="pclose">✕ 關閉</button></div>
      <div class="row" style="margin-bottom:8px"><button class="chip" id="p1">從第 1 題開始</button><button class="chip" id="pclr">清除作答紀錄</button></div>
      ${groups.map(([w,qs])=>{const done=qs.filter(q=>hist[q.id]!=null).length;return `<details data-g="${w.k}" ${openG.has(w.k)?'open':''}><summary>${w.g==='pro'?w.c+'：'+w.n:'共同科目 '+w.c+' '+w.n}<span class="mu">（已做 ${done} / ${qs.length}）</span></summary>
        <div class="sheet">${qs.map(q=>`<button data-id="${q.id}" class="${cls(q)}">${q.n}</button>`).join('')}</div></details>`}).join('')}
@@ -278,10 +282,12 @@ function seqRun(list,start,posKey){
   function show(){
     const q=list[i],perm=perms.get(q.id),pk=picks[q.id];
     if(posKey) save(posKey,i);
+    seen.add(q.id);
+    if(browse&&!readSet.has(q.id)){readSet.add(q.id);save('read',[...readSet])}
     const prev=hist[q.id];
-    app.innerHTML=`<div class="bar"><div class="row"><span>第 <b>${i+1}</b> / ${list.length} 題</span><span class="mu">本次答對 ${correct} / ${answered}</span><button class="chip" id="quit">結束</button></div><div class="prog"><i style="width:${(i+1)/list.length*100}%"></i></div></div>
-    ${qHTML(q)}${pk==null&&prev!=null?`<p class="mu" style="margin:0 0 8px">上次作答：${prev===1?'答對':'答錯'}</p>`:''}
-    ${optsHTML(q,perm,{pick:pk==null?null:pk,reveal:pk!=null})}${pk!=null?expHTML(q,perm,pk)+'<div class="row" style="margin-top:10px"><button class="btn sec" id="redo">重新作答</button></div>':''}
+    app.innerHTML=`<div class="bar"><div class="row"><span>第 <b>${i+1}</b> / ${list.length} 題</span>${browse?'<span class="mu">題庫瀏覽</span>':`<span class="mu">本次答對 ${correct} / ${answered}</span>`}<button class="chip" id="quit">結束</button></div><div class="prog"><i style="width:${(i+1)/list.length*100}%"></i></div></div>
+    ${qHTML(q)}${browse?optsHTML(q,perm,{pick:null,reveal:true})+'<div class="res"><b class="okt">正確答案：'+NUM[q.a-1]+'</b><div class="exp">'+esc(q.e)+'</div><div class="note">詳解由 AI 撰寫，僅供參考；正確答案以官方題庫為準。</div></div>':`${pk==null&&prev!=null?`<p class="mu" style="margin:0 0 8px">上次作答：${prev===1?'答對':'答錯'}</p>`:''}
+    ${optsHTML(q,perm,{pick:pk==null?null:pk,reveal:pk!=null})}${pk!=null?expHTML(q,perm,pk)+'<div class="row" style="margin-top:10px"><button class="btn sec" id="redo">重新作答</button></div>':''}`}
     <div class="bnav"><button class="btn sec" id="prev" ${i?'':'disabled'}>◀ 上一題</button><button class="btn sec" id="list">📋 題目列表</button><button class="btn" id="next">${i<list.length-1?'下一題 ▶':'完成'}</button></div>
     ${panel?panelHTML():''}`;
     app.querySelectorAll('.opts .opt').forEach(b=>b.onclick=()=>{
@@ -301,14 +307,14 @@ function seqRun(list,start,posKey){
       const close=()=>{panel=false;show()};
       app.querySelector('#pclose').onclick=close; app.querySelector('#bg').onclick=close;
       app.querySelector('#p1').onclick=()=>go(0);
-      app.querySelector('#pclr').onclick=()=>{if(confirm('確定要清除所有題目的作答紀錄（綠色／紅色標示）嗎？錯題本不受影響。')){hist={};saveHist();show()}};
+      app.querySelector('#pclr').onclick=()=>{if(confirm('確定要清除所有題目的作答紀錄（綠色／紅色與已讀標示）嗎？錯題本不受影響。')){hist={};saveHist();readSet.clear();save('read',[]);show()}};
       app.querySelectorAll('details[data-g]').forEach(d=>d.ontoggle=()=>{d.open?openG.add(d.dataset.g):openG.delete(d.dataset.g)});
       app.querySelectorAll('.psheet .sheet button').forEach(b=>b.onclick=()=>go(idx.get(b.dataset.id)));
       const c=app.querySelector('.psheet .cur'); if(c) c.scrollIntoView({block:'center'});
     }
   }
   function seqDone(){
-    app.innerHTML=`<h2>練習結束</h2><div class="box"><p>本次作答 <b>${answered}</b> 題，答對 <b>${correct}</b> 題${answered?`（${Math.round(correct/answered*100)}%）`:''}。</p><p class="mu">答錯的題目已自動加入錯題本（目前 ${wrong.size} 題）。</p></div><div class="row"><button class="btn" id="h">回選單</button></div>`;
+    app.innerHTML=browse?`<h2>瀏覽結束</h2><div class="box"><p>本次瀏覽 <b>${seen.size}</b> 題。</p></div><div class="row"><button class="btn" id="h">回選單</button></div>`:`<h2>練習結束</h2><div class="box"><p>本次作答 <b>${answered}</b> 題，答對 <b>${correct}</b> 題${answered?`（${Math.round(correct/answered*100)}%）`:''}。</p><p class="mu">答錯的題目已自動加入錯題本（目前 ${wrong.size} 題）。</p></div><div class="row"><button class="btn" id="h">回選單</button></div>`;
     app.querySelector('#h').onclick=home;window.scrollTo(0,0);
   }
   show();
